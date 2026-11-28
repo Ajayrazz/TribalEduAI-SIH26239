@@ -1,10 +1,60 @@
+# Runtime versions are architecture decisions (Java 21 LTS, Python 3.11 for PaddleOCR, Node 24 LTS: DECISIONS D-017, D-025r).
+# Dependabot may propose patch/minor updates; major upgrades and runtime-line changes are made deliberately, not by bot.
 version: 2
 updates:
-  - { package-ecosystem: maven, directory: /apps/api, schedule: { interval: weekly }, open-pull-requests-limit: 5 }
-  - { package-ecosystem: npm, directory: /apps/web, schedule: { interval: weekly }, open-pull-requests-limit: 5 }
-  - { package-ecosystem: npm, directory: /tests/e2e, schedule: { interval: weekly }, open-pull-requests-limit: 3 }
-  - { package-ecosystem: pip, directory: /apps/ai-service, schedule: { interval: weekly }, open-pull-requests-limit: 5 }
-  - { package-ecosystem: docker, directory: /apps/api, schedule: { interval: weekly } }
-  - { package-ecosystem: docker, directory: /apps/web, schedule: { interval: weekly } }
-  - { package-ecosystem: docker, directory: /apps/ai-service, schedule: { interval: weekly } }
-  - { package-ecosystem: github-actions, directory: /, schedule: { interval: weekly } }
+  - package-ecosystem: maven
+    directory: /apps/api
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    ignore:
+      - { dependency-name: "*", update-types: ["version-update:semver-major"] }
+    groups:
+      maven-minor-patch: { update-types: [minor, patch] }
+
+  - package-ecosystem: npm
+    directory: /apps/web
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    ignore:
+      - { dependency-name: "*", update-types: ["version-update:semver-major"] }
+    groups:
+      web-minor-patch: { update-types: [minor, patch] }
+
+  - package-ecosystem: npm
+    directory: /tests/e2e
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 2
+    ignore:
+      - { dependency-name: "*", update-types: ["version-update:semver-major"] }
+    groups:
+      e2e-minor-patch: { update-types: [minor, patch] }
+
+  - package-ecosystem: pip
+    directory: /apps/ai-service
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    ignore:
+      - { dependency-name: "*", update-types: ["version-update:semver-major"] }
+
+  # Base images: patch updates only (stay on Java 21, Python 3.11, Node 24).
+  - package-ecosystem: docker
+    directory: /apps/api
+    schedule: { interval: weekly }
+    ignore:
+      - { dependency-name: "eclipse-temurin", update-types: ["version-update:semver-major", "version-update:semver-minor"] }
+  - package-ecosystem: docker
+    directory: /apps/ai-service
+    schedule: { interval: weekly }
+    ignore:
+      - { dependency-name: "python", update-types: ["version-update:semver-major", "version-update:semver-minor"] }
+  - package-ecosystem: docker
+    directory: /apps/web
+    schedule: { interval: weekly }
+    ignore:
+      - { dependency-name: "node", update-types: ["version-update:semver-major", "version-update:semver-minor"] }
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      actions: { patterns: ["*"] }
