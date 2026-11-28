@@ -4,7 +4,7 @@ COMPOSE := docker compose -f infra/docker-compose.yml --env-file .env
 JAVA21   := $(shell /usr/libexec/java_home -v 21 2>/dev/null)
 JAVA_ENV := $(if $(JAVA21),JAVA_HOME=$(JAVA21),)
 
-.PHONY: help env up up-scan down logs ps smoke contracts e2e reset-demo test test-api test-web test-ai ai-lock
+.PHONY: help env up up-scan down logs ps smoke contracts e2e er docs-check reset-demo test test-api test-web test-ai ai-lock
 
 help: ## Show available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -38,6 +38,12 @@ contracts: ## Check running APIs against committed OpenAPI contracts (docs/api)
 
 e2e: ## Browser E2E + accessibility tests against the running stack (Playwright)
 	cd tests/e2e && npm ci && npx playwright install $${CI:+--with-deps} chromium && npx playwright test
+
+er: ## Regenerate docs/diagrams/er-current.md from the live schema
+	python3 scripts/generate-er.py
+
+docs-check: ## Check Markdown links and render all Mermaid diagrams
+	python3 scripts/check-links.py && node scripts/check-mermaid.mjs
 
 reset-demo: ## DESTROYS local data volumes and restarts a clean demo stack
 	$(COMPOSE) --profile scan down -v

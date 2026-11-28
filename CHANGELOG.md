@@ -2,6 +2,15 @@
 
 All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] — documentation and research (branch docs/capstone-research-srs-diagrams)
+### Added
+- Capstone tracking system: tracker with traceability matrix, mentor report, weekly log, technical decisions, test and defect register, deliverables checklist.
+- Policy research: source register with 8 official MoTA PDFs (SHA-256); extracted rules for Post-Matric (ST) and NFST with page references and verification status.
+- Academic docs: portal study, literature review (19 verified references), stakeholder requirements, SRS v0.1, Black Book outline.
+- Mermaid diagrams: use-case, DFD L0/L1/L2, sequence, activity, component, deployment, planned ER; ER generated from the live schema (`scripts/generate-er.py`).
+- Deployment design: `infra/deploy/` (prod overlay, Caddyfile, backup script), validated but not deployed.
+- CI: `docs` job (link check, Mermaid render) and an ER-sync check in the stack job; `make er`, `make docs-check`.
+
 ## [0.1.0] — 2026-11-28 — Phase 1: Foundation
 
 ### Added

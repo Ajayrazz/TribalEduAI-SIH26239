@@ -26,10 +26,23 @@ Legend: ☐ todo · ◐ in progress · ☑ done · ⏸ blocked (see DECISIONS) �
 - ☑ T1.9 GitHub Actions CI: path-filtered api/web/ai jobs, gitleaks, full-stack smoke + contracts + E2E, `ci-ok` gate
 - ☑ T1.10 docs/: 10 spec docs, OpenAPI contracts, 4 ADRs, per-module setup guides, policy-source register
 - ☐ T1.11 Repo owner: enable branch protection on `main` (require PR, 1 review, status check `ci-ok`)
-- ☐ T1.12 POLICY workstream: collect Post-Matric (ST) and NFST official guidelines into docs/policy-sources (runs in parallel)
+- ◐ T1.12 POLICY workstream: 8 official documents collected + rules transcribed (docs/policy-sources); **second-person review pending**; missing items listed in SOURCE-REGISTER
+
+## Academic track (CAP-xx, runs in parallel; see CAPSTONE-PROJECT-TRACKER.md)
+- ◐ A1 Portal study (public pages done; logged-in screens/NOS pending): SIH PS, NSP, MoTA, DBT Tribal, NFST, NOS (CAP-01) → docs/academic/01-portal-study.md
+- ◐ A2 Literature review (19 verified refs; expand) + gap analysis + comparison matrix with verified references (CAP-02)
+- ◐ A3 Stakeholder requirements (draft; role approval pending), user journeys, permission matrix (CAP-03)
+- ◐ A4 Full SRS (v0.1 draft) (CAP-04)
+- ◐ A5 Diagrams as Mermaid (14 render; extend per phase) in docs/diagrams: use case, DFD L0/L1/L2, activity, sequence, component (CAP-08)
+- ☑ A6 ER diagram generated from the real schema + CI sync check (CAP-07)
+- ☐ A7 Wireframes for 11 screen groups before each UI phase (CAP-06)
+- ◐ A8 Black Book outline; chapters written as evidence becomes available (CAP-23)
+- ☐ A9 Presentation + demo video after M2 (CAP-24) · A10 Research paper draft (CAP-25)
+- ☐ A12 Deployment design → ☑ docs/deployment (validated, not provisioned); hosting/cost review pending
+- ☐ A11 Update MENTOR-PROGRESS-REPORT + WEEKLY-PROGRESS-LOG every week
 
 ## Phase 2 — Auth, RBAC, profiles (FR-AUTH-01..04, FR-PROF-01)
-- ☐ Register/login/logout/verify/reset · Argon2id · Redis sessions · CSRF · rate limits
+- ☐ Register/login/logout/verify/reset · email OTP (CAP-09) · Argon2id · Redis sessions · CSRF · rate limits · diagnostics endpoint off outside local (TD-01)
 - ☐ Roles, permissions, scoped user_roles · policy service · 404-on-deny · denial audit
 - ☐ States/districts/institutions reference data
 - ☐ Applicant profile (encrypted sensitive fields, history, completion %)
@@ -53,10 +66,19 @@ Legend: ☐ todo · ◐ in progress · ☑ done · ⏸ blocked (see DECISIONS) �
 - ☐ Officer document review UI (machine vs human values distinct)
 - ☐ Synthetic document generator plus labelled eval set · eval report
 
+## Phase 5b — Fraud & duplicate detection (CAP-18, new module `integrity`)
+- ☐ Deterministic checks: same document SHA-256 across applicants, duplicate applicant identity, certificate-number collisions, conflicting personal data, bank reference reuse (if legally permitted, OD-P17)
+- ☐ Statistical anomaly flags (after enough synthetic data); every flag → officer review task, never automatic rejection
+- ☐ Officer UI: flag explanation + disposition recorded and audited
+
 ## Phase 6 — Eligibility engine (FR-ELG-01/02)
 - ☐ DSL schema plus validator (operators R§6.6) · three-valued evaluator · fact provenance
 - ☐ Evaluation persistence/replay · PRELIMINARY vs OFFICIAL · explanation UI
 - ☐ Golden, boundary and property tests
+
+## Phase 6b — Scheme recommendation (CAP-16)
+- ☐ Deterministic PRELIMINARY evaluation of the profile against every published scheme → ranked "may be relevant" list with reasons and missing information
+- ☐ Optional LLM explanation in plain language (Gemini, cited, never overrides the engine)
 
 ## Phase 7 — Scrutiny workflow (FR-WF-01/03)
 - ☐ State machine with guards · stage routing · assignments · work queue
@@ -73,8 +95,9 @@ Legend: ☐ todo · ◐ in progress · ☑ done · ⏸ blocked (see DECISIONS) �
 ## Phase 10 — Notifications, grievances, analytics (FR-NOT-01, FR-GRV-01, FR-REP-01)
 - ☐ Outbox notifications (in-app, email) with retries · templates (en/hi)
 - ☐ Grievance lifecycle (7 states) · escalation
-- ☐ Dashboards (role-scoped, min aggregation thresholds, DEMO banner) · audit viewer
+- ☐ Dashboards (role-scoped, min aggregation thresholds, DEMO banner) · audit viewer · downloadable CSV/PDF reports (CAP-13)
 
 ## Phase 11 — Hardening & demo (R§10.9)
 - ☐ E2E suites · security tests · load smoke · a11y pass · observability
 - ☐ Seed + demo reset · demo accounts per role · demo script (R§10.8) · backup/restore drill
+- ☐ Cloud deployment (target per OD-P13), dev/test/prod configs, monitoring, backups (CAP-22) · UAT per role (CAP-21)

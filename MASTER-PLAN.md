@@ -79,7 +79,7 @@ Conventions (R§4.1, R§4.6): UUID PKs, TIMESTAMPTZ in UTC, money stored as `amo
 | fellowship | `/awards`, `/milestones`, `/progress-reports`, `/payment-status` | fellowship admin / beneficiary |
 | grievance | `/grievances` (+ assign, respond, escalate, resolve) | owner / grievance officer |
 | assistant | `POST /assistant/ask` (rate limited) | any authenticated + public catalogue scope |
-| admin | `/admin/schemes`, `/admin/scheme-versions/{id}/validate|submit-review|approve|publish`, `/admin/rule-sets/{id}/dry-run`, `/admin/knowledge`, `/admin/users`, `/admin/dashboard`, `/admin/audit` | scheme admin / sysadmin / auditor |
+| admin | `/admin/schemes`, `/admin/scheme-versions/{id}/{validate,submit-review,approve,publish}`, `/admin/rule-sets/{id}/dry-run`, `/admin/knowledge`, `/admin/users`, `/admin/dashboard`, `/admin/audit` | scheme admin / sysadmin / auditor |
 | internal | `/internal/ai/jobs/{id}/result` (service token or mTLS; never reachable from the browser) | AI service |
 
 ## 5. AI pipeline
@@ -130,6 +130,14 @@ set and prompt-injection tests. Results are written to `docs/ai-eval/`.
 
 The report's advice (R§10.1) is to ship a thin vertical slice early. By the end of Phase 4, one scheme should work end to end
 with stub AI, and later phases make each stage deeper.
+
+## 7b. Capstone alignment (added 2026-11-28)
+The project is also a final-year capstone. All 25 academic activities are tracked in CAPSTONE-PROJECT-TRACKER.md with a
+requirement → module → files → tests → evidence matrix. Two scope additions came from the capstone requirements:
+**Phase 5b — Fraud & duplicate detection** (new `integrity` module; deterministic first, officer review only) and
+**Phase 6b — Scheme recommendation** (deterministic preliminary evaluation + cited LLM explanation).
+An **academic track** (research, SRS, diagrams, wireframes, Black Book, paper) runs in parallel with development, and each
+document is written from real implementation evidence.
 
 ## 9. Team structure and timeline (the demo date is not confirmed, so durations are relative)
 
