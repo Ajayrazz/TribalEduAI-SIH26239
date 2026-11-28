@@ -95,7 +95,7 @@ jobs:
       - name: Service logs on failure
         if: failure()
         run: docker compose -f infra/docker-compose.yml --env-file .env logs --no-color --tail=200
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: playwright-report, path: tests/e2e/playwright-report, retention-days: 7 }
 
