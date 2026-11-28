@@ -13,5 +13,7 @@ This folder records **where every scheme rule comes from** (D-028, D-029). It is
    verified by the policy owner**.
 
 ## Pilot schemes
-- Post-Matric Scholarship for ST students
-- National Fellowship for ST Students (NFST)
+- Post-Matric Scholarship for ST students → [POST-MATRIC-ST.md](POST-MATRIC-ST.md)
+- National Fellowship for ST Students (NFST) → [NFST.md](NFST.md)
+
+Source documents and checksums: [SOURCE-REGISTER.md](SOURCE-REGISTER.md), [files/](files/).
