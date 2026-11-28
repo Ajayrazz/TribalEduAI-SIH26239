@@ -1,0 +1,107 @@
+# DECISIONS.md — TribalEduAI
+
+Statuses: **ACCEPTED (report)** = the report already decides it · **PROPOSED** = my recommendation, awaiting approval ·
+**OPEN** = needs the user's or a policy owner's decision · **DEFERRED** = outside the prototype's scope.
+
+## A. Decisions already taken by the report
+
+| ID | Decision | Source |
+|---|---|---|
+| D-001 | Modular monolith (Spring Boot) plus an isolated Python FastAPI AI service. No microservices. | R§3.1 |
+| D-002 | PostgreSQL is the source of truth; pgvector for retrieval; Redis for cache and rate limits | R§3.3 |
+| D-003 | Eligibility uses a constrained JSON DSL with three-valued logic (PASS/FAIL/NEEDS_REVIEW). No eval, scripts or SQL. | R§6.3, 6.7 |
+| D-004 | Published scheme and rule versions are immutable; each application is pinned to its `scheme_version_id` | R§2.4, 6.9 |
+| D-005 | AI output is evidence only and can never change decision state | R§3.10, 5.1 |
+| D-006 | Transactional outbox, idempotent consumers, optimistic locking | R§3.7 |
+| D-007 | Private object storage plus short-lived signed URLs; quarantine before scanning | R§3.7, 8.7 |
+| D-008 | DigiLocker, NSP, DBT, Aadhaar and payment integrations are adapters with mocks, labelled DEMO | R§1.4, 8.6 |
+| D-009 | Payments are a status ledger only, with no disbursement | R§2.4 |
+| D-010 | Accessibility target is GIGW 3.0 and WCAG 2.1 AA | R§2.3, 8.9 |
+
+## B. Proposed engineering decisions (I recommend these; approve or change)
+
+| ID | Proposal | Rationale |
+|---|---|---|
+| D-011 | Use the **report's table names** (schemes, eligibility_rule_sets, document_ai_results, workflow_events, audit_events, guideline_documents/chunks) and **add** the prompt's extra entities (states, districts, institutions, permissions, application_snapshots, verification_records, committee_assessments, progress_reports). The mapping is documented in docs/DATABASE-DESIGN.md. | The prompt says to "follow the DB design in the DOCX"; its own list uses different names for the same concepts |
+| D-012 | Multi-level scrutiny is modelled as **stages inside `UNDER_SCRUTINY`** (`applications.current_stage`), with a per-scheme `workflow.stages` list (e.g. INSTITUTE → DISTRICT → STATE → MINISTRY). Moving between stages is a workflow_event, and a deficiency returns the case to the stage that raised it. | Keeps the Appendix A state machine canonical while supporting the prompt's multi-level chain. The report's `current_stage` column already exists. |
+| D-013 | Queue: **RabbitMQ** with DLQ, fed by a Postgres outbox relay | R§3.3 names RabbitMQ; the prompt defers to the report |
+| D-014 | Auth: Spring Security, **server-side sessions in Redis** (Spring Session), HttpOnly cookies, CSRF, Argon2id. Next.js calls the API through a same-origin rewrite. Email OTP verification in the MVP; phone/SMS later via an adapter. | Revocation is trivial (FR-AUTH-04) and no tokens are kept in browser storage. Avoids running Keycloak for a hackathon. |
+| D-015 | Object storage: **MinIO** locally (S3 API), so any S3-compatible store can replace it | R§3.3 |
+| D-016 | Malware scanning: **ClamAV** container under an optional compose profile. When it is off, files remain `SCAN_SKIPPED_DEV` and are clearly marked. | ClamAV needs about 1–1.5 GB of RAM, which can be heavy on a laptop |
+| D-017 | AI service runs in a **Python 3.11 Docker image** (the host has 3.14, which PaddleOCR doesn't support yet) | Observed environment |
+| D-018 | Embeddings: a self-hosted multilingual model (for example multilingual-e5 or bge-m3, chosen after a small EN/HI benchmark) | No PII leaves the system; supports Hindi |
+| D-019 | Eligibility evaluations have `kind = PRELIMINARY` (applicant self-check, from declared data, always marked "informational") or `OFFICIAL` (at submit or re-run from verified facts) | The prompt's pre-application check vs the report's snapshot-based engine |
+| D-020 | Frontend: Next.js App Router, TS strict, Tailwind, shadcn/ui, React Hook Form + Zod, Recharts, next-intl (en/hi). Forms are rendered from `form_schemas` JSON. | Prompt §17 / R§3.3 |
+| D-021 | Testing: JUnit 5 + Testcontainers, ArchUnit for module boundaries, Vitest + Testing Library, Playwright for E2E, pytest, and axe-core accessibility checks | R§10.5 |
+| D-022 | Local email goes to **Mailpit**; in-app notifications come first | Prompt §12 |
+| D-023 | Audit table is append-only through an INSERT-only DB role plus a per-row hash chain (`prev_hash`) | R§8.8 tamper-evidence |
+
+## C. Inconsistencies found (report vs prompt) — need your call
+
+| ID | Conflict | Proposed resolution |
+|---|---|---|
+| C-01 | The prompt refers to a **.docx**; the report was supplied as a **PDF** | Treat the PDF as the same spec. Keep a copy at `docs/reference/`. |
+| C-02 | **Roles:** the prompt adds District, State, Fellowship-admin and Super-admin roles and drops **Auditor** and **Approving authority** as separate roles | Use the union (12 roles in PROJECT-CONTEXT §4). Keep Auditor and Approving authority. |
+| C-03 | **The "Ministry Administrator"** (prompt) manages users, schemes and escalated cases. The report requires separating system admin, policy approval and decisions (R§8.3). | Split it into SCHEME_ADMIN (+ reporting) and SYSTEM_ADMIN. A single person can hold both in the demo, but not decision authority. → OD-P05 |
+| C-04 | **Bank details:** the prompt asks applicants to add bank account details. The report says to avoid storing full account data unless authorised and to keep a masked reference (R§5.3). | Store the full number encrypted (AES-GCM), show it masked (XXXX1234), and give access only to fellowship admins. Or store last 4 digits + IFSC only. → OD-P04 |
+| C-05 | **Real scheme rules:** the prompt wants "manually reviewed rules derived from public guidelines". The report forbids copying thresholds without policy-owner confirmation (R§1.7). | Seed demo schemes whose values are transcribed from public guidelines, tagged `DEMO — transcribed from <URL, date>, not policy-owner verified`. Or use plainly synthetic values. → OD-P03 |
+| C-06 | **Paths to REJECTED:** Appendix A only allows REJECTED from UNDER_SELECTION. An eligibility FAIL during scrutiny would then have no exit. | Allow APPROVING_AUTHORITY to reject from UNDER_SCRUTINY and ELIGIBILITY_VERIFIED too, with a reason code. Add WITHDRAWN for the applicant (from DRAFT through UNDER_SCRUTINY). → OD-P06 |
+| C-07 | **Deficiency deadline missed:** neither document defines what happens | Make it configurable per scheme: auto-escalate to an officer (default) with no automatic rejection |
+| C-08 | The prompt's **Fellowship admin "records disbursement information"** | Treat it as a status ledger only (D-009), with an external reference stored as a hash |
+| C-09 | **Grievance statuses** come only from the prompt (7 states) | Adopt them. The report has no grievance state machine. |
+
+## D. Open decisions (status after review round 1, 2026-11-28)
+
+| ID | Question | Status |
+|---|---|---|
+| OD-P01 | Report PDF in `docs/reference/` | OPEN: user to drop the file in |
+| OD-P02 | LLM provider | **ACCEPTED 2026-11-28: Google Gemini first**, behind the swappable `LlmProvider` interface (D-030, ADR 0003) |
+| OD-P03 | Pilot schemes | **ACCEPTED**: Post-Matric Scholarship for ST students and NFST, built from official MoTA guidelines. Values that can't be verified are marked NEEDS_VERIFICATION (see D-028). |
+| OD-P04 | Bank storage | Pending the user's approval of Conflict 3 |
+| OD-P05 | Ministry Administrator split | Pending the user's approval of Conflict 2 |
+| OD-P06 | Extra workflow states | Pending the user's approval of Conflict 6 |
+| OD-P07 | Languages EN and HI | PROPOSED (no objection raised) |
+| OD-P08 | Team | **ACCEPTED**: a team project. Module ownership, API contracts first, branches and PRs. |
+| OD-P09 | Deadline | Not confirmed. Plan uses relative milestones (MASTER-PLAN §9). |
+| OD-P10 | GitHub | **ACCEPTED**: repo, protected `main`, PRs, Issues/Projects, Actions |
+| OD-P11 | ClamAV | PROPOSED: optional profile, switched on for the demo |
+| OD-P12 | Java | **ACCEPTED**: Java 21 LTS, **Maven**; Spring Boot **4.2.0** (see D-025r) |
+
+## F. Decisions added in review round 1 (2026-11-28)
+
+| ID | Decision | Status |
+|---|---|---|
+| D-017 | AI service runs in a Python 3.11 container with pinned dependencies (`requirements.lock` via pip-tools) | ACCEPTED |
+| D-024 | The AI service is a separate container that talks to the backend **only through documented REST** (OpenAPI). | ACCEPTED (user) |
+| D-013r | **ACCEPTED with the Phase 1 plan (implemented; ADR 0002). Revision of D-013: drop RabbitMQ.** Async work uses a Postgres `jobs` table (outbox, claimed with `FOR UPDATE SKIP LOCKED`, retries with backoff, dead-letter status). The backend's dispatcher sends `POST /v1/jobs` to the AI service (202), and the AI service sends results back to `POST /internal/ai/jobs/{id}/result`. | PROPOSED: simpler, one fewer container, REST-only as requested. The report allows "RabbitMQ or managed queue", and this approach still gives retries, idempotency and DLQ semantics. |
+| D-025 | Java 21 + Spring Boot 3.5.x + Maven wrapper; Docker image eclipse-temurin:21 | ACCEPTED |
+| D-026 | GitHub: protected `main` (PR + 1 review + green CI), short-lived `feat/<module>-<topic>` branches, conventional commits, CODEOWNERS for each app, PR template with a security/a11y checklist | ACCEPTED |
+| D-027 | **Contract-first:** `docs/api/openapi.json` (backend) and `docs/api/ai-service.openapi.json` are written and merged before a module is built in parallel. CI compares the running services with the committed documents (`make contracts`). | ACCEPTED (implemented) |
+| D-028 | **NEEDS_VERIFICATION rules:** every rule and parameter carries `source{url, document, page/section, retrievedOn}` and `verification: VERIFIED_FROM_SOURCE / NEEDS_VERIFICATION`. A NEEDS_VERIFICATION rule is still evaluated but **can never produce FAIL**. A false result becomes NEEDS_REVIEW, with the reason "rule not verified against official source". A missing threshold is stored as `null`, never guessed. Publishing requires a second team member's review, and the scheme stays labelled DEMO. | PROPOSED |
+| D-029 | Scheme guideline files are fetched **by hand** from tribal.nic.in, the NFST portal and similar sites, checksummed, stored in `docs/policy-sources/` with a source register, then transcribed into rules by a person. No automated scraping. | PROPOSED |
+
+## E. Policy-owner items (from report Appendix D: can't be decided by us; stubbed and labelled in the demo)
+
+OD-01 pilot schemes and years · OD-02 authoritative guideline · OD-03 identity proofing · OD-05 hosting · OD-06 retention ·
+OD-07 DigiLocker/NSP/DBT access · OD-08 final approval authority · OD-09 grievance/appeal deadlines · OD-10 payments.
+The prototype treats each one as configuration with a clearly labelled demo default.
+
+## G. Decisions made during Phase 1 (2026-11-28)
+
+| ID | Decision | Why |
+|---|---|---|
+| D-025r | **Spring Boot 4.2.0** (not 3.5.x). Jackson 3, Spring Security 7, Spring Framework 7. | 3.5 is no longer offered by start.spring.io; 4.2.0 is the current stable release and supports Java 21 |
+| D-030 | Gemini is the first LLM provider behind `LlmProvider`; `RetrievalOnlyProvider` is the fallback. `GEMINI_MODEL` must be set explicitly (no assumed default). The adapter is built in Phase 9. | User decision (OD-P02); ADR 0003 |
+| D-031 | Local object storage is **RustFS 1.0.7** (S3-compatible, Apache-2.0) instead of MinIO; the API creates the bucket at startup | MinIO community images are no longer published; ADR 0004 |
+| D-020r | Frontend i18n uses Next.js's **built-in dictionary pattern** (`app/[lang]`, `proxy.ts`), not next-intl | Recommended by the Next 16.4 docs, works with Cache Components, one dependency fewer |
+| D-032 | shadcn/ui now generates components using the `cn` npm package (by the shadcn maintainers, repo shadcn-ui/cn) instead of clsx + tailwind-merge; inspected and accepted | Package provenance verified before use |
+| D-033 | Flyway versions use **timestamps** (`V<yyyyMMddHHmmss>__<module>_<desc>.sql`) instead of per-module number ranges | Parallel branches can't collide, and out-of-order problems are avoided |
+| D-034 | All host ports are configurable in `.env`, with non-default values for Postgres (55432), storage (9010/9011) and Mailpit (8026) | Clashes found on the dev machine; evaluator machines may have the same |
+| D-035 | Vitest runs without `@vitejs/plugin-react` (Vite 8 compiles JSX with oxc) | Avoids a Babel 7/8 peer conflict with the shadcn CLI |
+| D-036 | The AI service keeps an in-memory, bounded job-ID idempotency guard in Phase 1; the API is the durable idempotency authority. A persistent store comes with the real pipeline in Phase 5. | Simplicity; the API dedupes on `resultId` and re-queues lost jobs |
+
+## Log
+
+- 2026-11-28 — Phase 1 completed: Gemini accepted (OD-P02); D-013r and D-027 implemented; D-025r and D-030…D-036 recorded. Conflicts 1–6 still OPEN and must be approved before Phase 2.
+- 2026-11-28 — Review round 1: OD-P03/P08/P10/P12, D-017 and D-024 accepted. Gemini vs Claude conflict raised. D-013r and D-027…D-029 proposed. Conflicts 1–6 presented for individual approval.
+- 2026-11-28 — Phase 0: file created; D-001…D-010 accepted from the report; D-011…D-023 proposed; C-01…C-09 and OD-P01…P12 raised.

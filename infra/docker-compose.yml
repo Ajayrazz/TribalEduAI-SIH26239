@@ -1,0 +1,135 @@
+# TribalEduAI local / demo stack. Start everything:  make up   (or: docker compose -f infra/docker-compose.yml --env-file .env up -d --build)
+# All data is synthetic (DEMO). Ports are bound to 127.0.0.1 only.
+name: tribaleduai
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  postgres:
+    <<: *restart
+    image: pgvector/pgvector:0.8.7-pg17
+    environment:
+      POSTGRES_DB: tribaleduai
+      POSTGRES_USER: ${DATABASE_USERNAME:-tribaleduai}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?set DATABASE_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-55432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    <<: *restart
+    image: redis:8.6.8
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  object-storage:
+    <<: *restart
+    # S3-compatible private storage (RustFS; MinIO community images are no longer published). See DECISIONS D-031.
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: ${OBJECT_STORAGE_ACCESS_KEY:?set OBJECT_STORAGE_ACCESS_KEY in .env}
+      RUSTFS_SECRET_KEY: ${OBJECT_STORAGE_SECRET_KEY:?set OBJECT_STORAGE_SECRET_KEY in .env}
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+    volumes:
+      - object-data:/data
+    ports:
+      - "127.0.0.1:${OBJECT_STORAGE_HOST_PORT:-9010}:9000"
+      - "127.0.0.1:${OBJECT_STORAGE_CONSOLE_HOST_PORT:-9011}:9001"
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 9000"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    <<: *restart
+    # Local SMTP sink: emails are captured, never delivered. UI at http://localhost:8026 (MAILPIT_HOST_PORT)
+    image: axllent/mailpit:v1.34.0
+    ports:
+      - "127.0.0.1:${MAILPIT_HOST_PORT:-8026}:8025"
+
+  clamav:
+    <<: *restart
+    # Malware scanning (~1.5 GB RAM). Enabled with: make up-scan   (compose profile "scan")
+    image: clamav/clamav:1.5.5-debian
+    profiles: ["scan"]
+    volumes:
+      - clamav-data:/var/lib/clamav
+
+  ai-service:
+    <<: *restart
+    build:
+      context: ../apps/ai-service
+      target: runtime
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:?set AI_SERVICE_TOKEN in .env}
+      API_INTERNAL_TOKEN: ${API_INTERNAL_TOKEN:?set API_INTERNAL_TOKEN in .env}
+      API_CALLBACK_BASE_URL: http://api:8080
+      LLM_PROVIDER: ${LLM_PROVIDER:-retrieval_only}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+    ports:
+      - "127.0.0.1:${AI_HOST_PORT:-8000}:8000"
+
+  api:
+    <<: *restart
+    build:
+      context: ../apps/api
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      object-storage: { condition: service_healthy }
+      ai-service: { condition: service_started }
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      DEMO_MODE: ${DEMO_MODE:-true}
+      DIAGNOSTICS_ENABLED: ${DIAGNOSTICS_ENABLED:-true}
+      DATABASE_URL: jdbc:postgresql://postgres:5432/tribaleduai
+      DATABASE_USERNAME: ${DATABASE_USERNAME:-tribaleduai}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+      REDIS_URL: redis://redis:6379
+      OBJECT_STORAGE_ENDPOINT: http://object-storage:9000
+      OBJECT_STORAGE_BUCKET: ${OBJECT_STORAGE_BUCKET:-tribaleduai-private}
+      OBJECT_STORAGE_ACCESS_KEY: ${OBJECT_STORAGE_ACCESS_KEY}
+      OBJECT_STORAGE_SECRET_KEY: ${OBJECT_STORAGE_SECRET_KEY}
+      AI_SERVICE_URL: http://ai-service:8000
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN}
+      API_INTERNAL_TOKEN: ${API_INTERNAL_TOKEN}
+      API_CALLBACK_BASE_URL: http://api:8080
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-8080}:8080"
+
+  web:
+    <<: *restart
+    build:
+      context: ../apps/web
+      args:
+        API_INTERNAL_URL: http://api:8080
+    depends_on:
+      api: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:${WEB_HOST_PORT:-3000}:3000"
+
+volumes:
+  postgres-data:
+  redis-data:
+  object-data:
+  clamav-data:

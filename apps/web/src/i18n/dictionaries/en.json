@@ -1,0 +1,66 @@
+{
+  "meta": {
+    "title": "TribalEduAI — Scholarship & Fellowship Management (Prototype)",
+    "description": "Prototype platform for Scheduled Tribe scholarships and fellowships. SIH 2026, SIH26239."
+  },
+  "common": {
+    "skipToContent": "Skip to main content",
+    "appName": "TribalEduAI",
+    "tagline": "Scholarship & Fellowship Management for Scheduled Tribe students",
+    "language": "Language",
+    "demoBanner": "Demo environment: all data is synthetic. This is a hackathon prototype, not an official Government of India system.",
+    "status": {
+      "UP": "Working",
+      "DOWN": "Not reachable",
+      "DEGRADED": "Partly working",
+      "PENDING": "Waiting",
+      "DISPATCHING": "Sending",
+      "DISPATCHED": "Processing",
+      "SUCCEEDED": "Completed",
+      "FAILED": "Failed",
+      "DEAD": "Stopped after retries"
+    }
+  },
+  "home": {
+    "heading": "One place to discover, apply for and track ST scholarships",
+    "intro": "TribalEduAI brings scheme discovery, applications, document checks, eligibility evaluation, officer scrutiny and fellowship tracking into one transparent workflow. AI assists officers; authorised people make every official decision.",
+    "phaseNote": "Foundation release: the applicant and officer portals arrive in the next phases.",
+    "systemLink": "View platform status",
+    "principles": {
+      "title": "How the platform works",
+      "items": [
+        "Scheme rules come from official guidelines and are versioned.",
+        "Eligibility checks are deterministic and explain every rule.",
+        "AI reads documents and flags issues for human review only.",
+        "Every important action is recorded in a tamper-evident audit log."
+      ]
+    }
+  },
+  "system": {
+    "heading": "Platform status",
+    "intro": "Live health of each part of the platform, and an end-to-end check of the document-processing path.",
+    "overall": "Overall",
+    "environment": "Environment",
+    "version": "Version",
+    "checkedAt": "Last checked",
+    "refresh": "Check again",
+    "loading": "Checking platform status…",
+    "loadError": "Could not reach the platform API. Make sure the services are running.",
+    "components": {
+      "database": "Database",
+      "redis": "Session store",
+      "objectStorage": "Private document storage",
+      "aiService": "AI service"
+    },
+    "latency": "{ms} ms",
+    "roundTrip": {
+      "title": "AI service round trip",
+      "description": "Sends a test job from the API to the AI service and waits for the result callback.",
+      "run": "Run round-trip test",
+      "running": "Running…",
+      "result": "Result",
+      "attempts": "Attempts",
+      "timeout": "No result yet. The job will be retried automatically; check again shortly."
+    }
+  }
+}

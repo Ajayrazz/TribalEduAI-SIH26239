@@ -1,0 +1,19 @@
+name: Feature / task
+description: A unit of work from TASK-TRACKER.md
+labels: [task]
+body:
+  - type: input
+    id: task
+    attributes: { label: Task ID, description: "e.g. T2.3 (TASK-TRACKER.md)" }
+  - type: dropdown
+    id: module
+    attributes: { label: Module, options: [web, api, ai-service, infra, docs, policy] }
+    validations: { required: true }
+  - type: textarea
+    id: story
+    attributes: { label: User story, description: "As a <role>, I want <capability> so that <value>." }
+    validations: { required: true }
+  - type: textarea
+    id: acceptance
+    attributes: { label: Acceptance criteria, description: "Link report requirement IDs (FR-/NFR-) where relevant." }
+    validations: { required: true }

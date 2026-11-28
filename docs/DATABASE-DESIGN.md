@@ -1,0 +1,43 @@
+# 04 — Database design
+Source: R§4, with the prompt's extra entities added (D-011).
+
+## Principles (R§4.1)
+PostgreSQL is authoritative · UUID PKs · `TIMESTAMPTZ` in UTC · money as integer minor units plus an ISO currency · PII separate from reporting views ·
+immutable versions for policy, documents and decisions · no raw Aadhaar · retention follows the approved schedule (OD-06).
+
+## Migration convention
+`apps/api/src/main/resources/db/migration/V<yyyyMMddHHmmss>__<module>_<description>.sql`. Timestamps avoid cross-branch collisions.
+Merged migrations are immutable. Hibernate runs with `ddl-auto: validate`; Flyway owns the schema.
+
+## Implemented (Phase 1)
+| Table | Purpose | Notes |
+|---|---|---|
+| `audit_events` | append-only audit log (FR-AUD-01) | `seq` identity; `prev_hash` → `row_hash` SHA-256 chain; triggers block UPDATE, DELETE and TRUNCATE; chain appends serialised with an advisory lock |
+| `jobs` | outbox for async AI work | statuses PENDING → DISPATCHING → DISPATCHED → SUCCEEDED/FAILED, or DEAD; partial indexes on due and dispatched rows |
+| `processed_messages` | idempotent consumers | PK (consumer, message_id) |
+Extensions: `pgcrypto`, `vector`.
+
+## Planned tables by phase
+| Phase | Tables (report names first; prompt additions *italic*) |
+|---|---|
+| 2 | users, roles, *permissions*, *role_permissions*, user_roles(scope_type, scope_id), applicant_profiles, *applicant_profile_history*, *states*, *districts*, *institutions*, *login_events* |
+| 3 | schemes, scheme_versions, form_schemas, document_requirements, eligibility_rule_sets, *scheme_version_approvals*, guideline_documents |
+| 4 | applications, *application_snapshots*, application_documents, *idempotency_keys* |
+| 5 | document_ai_results, document_review_values |
+| 6 | eligibility_evaluations |
+| 7 | workflow_events, review_assignments, deficiencies, *deficiency_responses*, *verification_records* |
+| 8 | *committee_assessments*, decisions, awards, fellowship_milestones, *progress_reports*, payment_status_records |
+| 9 | guideline_chunks (vector) |
+| 10 | notifications, *notification_templates*, grievances, *grievance_events* |
+
+Column-level definitions follow R§4.3 and the representative DDL in R§4.4. Each phase's migration is reviewed against them.
+
+## Name mapping: master prompt → report (D-011)
+scholarship_schemes→schemes · eligibility_rules→eligibility_rule_sets · document_extractions→document_ai_results ·
+document_reviews→document_review_values · workflow_transitions→workflow_events · selection_records→committee_assessments + decisions ·
+scholarship_awards→awards · fellowship_records→awards + fellowship_milestones · audit_logs→audit_events ·
+knowledge_documents/chunks→guideline_documents/chunks · application_versions→application_snapshots.
+
+## Integrity and retention (R§4.5)
+Foreign keys and CHECK constraints · optimistic locking · unique application number, scheme version and document version · file SHA-256 used for
+integrity, not as proof of authenticity · the audit write path is separate · encrypted backups with restore drills (Phase 11).

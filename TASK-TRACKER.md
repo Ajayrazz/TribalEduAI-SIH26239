@@ -1,0 +1,80 @@
+# TASK-TRACKER.md — TribalEduAI
+
+Legend: ☐ todo · ◐ in progress · ☑ done · ⏸ blocked (see DECISIONS) · FR/NFR IDs from report §2
+
+## Phase 0 — Documentation & planning
+- ☑ T0.1 Read the full report (35 pages, sections 01–10 + appendices A–F)
+- ☑ T0.2 PROJECT-CONTEXT.md (product understanding, data sources, data flow)
+- ☑ T0.3 MASTER-PLAN.md (architecture, data model, API, AI, security, phases)
+- ☑ T0.4 DECISIONS.md (accepted, proposed, conflicts, open decisions)
+- ☑ T0.5 TASK-TRACKER.md
+- ☑ T0.6a LLM provider decided: Gemini first (OD-P02)
+- ⏸ T0.6b **Approval of Conflicts 1–6 (individually): blocks Phase 2**
+- ☑ T0.7 docs/ set of 10 files (done in T1.10)
+- ☐ T0.8 User adds the report PDF to docs/reference/ (OD-P01)
+
+## Phase 1 — Foundation (NFR-PORT-01, NFR-MAINT-01, R§3.10) — ☑ complete 2026-11-28
+- ☑ T1.0 Java 21 (already installed); CODEOWNERS, PR and issue templates, Dependabot. Branch protection: user applies it on GitHub (see below)
+- ☑ T1.1 .gitignore, .env.example, README, CONTRIBUTING, CHANGELOG
+- ☑ T1.2 docker-compose: pgvector/pg17, redis 8, RustFS (D-031), mailpit, clamav (profile), configurable ports; make up / smoke / reset-demo
+- ☑ T1.3 Spring Boot 4.2 skeleton: 15 module packages + audit/jobs/system/shared, envelopes, trace IDs, security baseline, springdoc
+- ☑ T1.4 Flyway baseline (pgcrypto, vector, hash-chained append-only audit_events, jobs outbox, processed_messages); REST dispatcher with retry, backoff, DLQ and stale requeue
+- ☑ T1.5 ArchUnit boundary tests; Testcontainers integration tests (14 backend tests)
+- ☑ T1.6 Next.js 16.4: design tokens, shadcn/ui, en/hi routing, DEMO banner, status page (13 unit tests)
+- ☑ T1.7 FastAPI: /health, POST /v1/jobs (202 + callback, SSRF-safe), DocumentResult contract, LlmProvider + retrieval-only fallback, pinned deps (11 tests)
+- ☑ T1.8 Round trip web → api → db/redis/storage/ai → callback: `make smoke` 11/11, Playwright + axe 14/14
+- ☑ T1.9 GitHub Actions CI: path-filtered api/web/ai jobs, gitleaks, full-stack smoke + contracts + E2E, `ci-ok` gate
+- ☑ T1.10 docs/: 10 spec docs, OpenAPI contracts, 4 ADRs, per-module setup guides, policy-source register
+- ☐ T1.11 Repo owner: enable branch protection on `main` (require PR, 1 review, status check `ci-ok`)
+- ☐ T1.12 POLICY workstream: collect Post-Matric (ST) and NFST official guidelines into docs/policy-sources (runs in parallel)
+
+## Phase 2 — Auth, RBAC, profiles (FR-AUTH-01..04, FR-PROF-01)
+- ☐ Register/login/logout/verify/reset · Argon2id · Redis sessions · CSRF · rate limits
+- ☐ Roles, permissions, scoped user_roles · policy service · 404-on-deny · denial audit
+- ☐ States/districts/institutions reference data
+- ☐ Applicant profile (encrypted sensitive fields, history, completion %)
+- ☐ Admin user management · login activity · IDOR test suite
+- ☐ (P1) TOTP MFA for privileged roles
+
+## Phase 3 — Scheme management (FR-SCH-01/02)
+- ☐ Scheme + version lifecycle DRAFT→IN_REVIEW→PUBLISHED→RETIRED, dual approval, immutability trigger
+- ☐ Form schema builder · document requirements · workflow stages config · source URI + checksum
+- ☐ Public catalogue (search, filters, open/closed/upcoming), scheme detail with source/version
+
+## Phase 4 — Applications (FR-APP-01..03, FR-DOC-01/02)
+- ☐ Dynamic form renderer · autosave draft · field validation (server = authority)
+- ☐ Upload session → presigned PUT → complete → quarantine → enqueue
+- ☐ Submit (Idempotency-Key, snapshot, reference number, receipt PDF)
+- ☐ Document versioning (supersedes_id)
+
+## Phase 5 — AI document intelligence (FR-AI-01/02)
+- ☐ Preprocess · classify · OCR · extractors (ST cert, income, marksheet, admission, bank proof)
+- ☐ Normalisers · confidence thresholds per field · mismatch flags · review tasks
+- ☐ Officer document review UI (machine vs human values distinct)
+- ☐ Synthetic document generator plus labelled eval set · eval report
+
+## Phase 6 — Eligibility engine (FR-ELG-01/02)
+- ☐ DSL schema plus validator (operators R§6.6) · three-valued evaluator · fact provenance
+- ☐ Evaluation persistence/replay · PRELIMINARY vs OFFICIAL · explanation UI
+- ☐ Golden, boundary and property tests
+
+## Phase 7 — Scrutiny workflow (FR-WF-01/03)
+- ☐ State machine with guards · stage routing · assignments · work queue
+- ☐ Deficiency → response loop · verification records · timeline (redacted for applicant)
+
+## Phase 8 — Selection & fellowship (FR-WF-02, FR-FEL-01)
+- ☐ Committee assessments · decision endpoint (approver only, reason, confirm step)
+- ☐ Awards · milestones · progress reports · payment status ledger · completion
+
+## Phase 9 — RAG assistant (FR-RAG-01)
+- ☐ Knowledge doc approval workflow · ingest/chunk/embed · filtered retrieval · citations · abstention
+- ☐ EN/HI · prompt-injection and leakage tests · citation eval set
+
+## Phase 10 — Notifications, grievances, analytics (FR-NOT-01, FR-GRV-01, FR-REP-01)
+- ☐ Outbox notifications (in-app, email) with retries · templates (en/hi)
+- ☐ Grievance lifecycle (7 states) · escalation
+- ☐ Dashboards (role-scoped, min aggregation thresholds, DEMO banner) · audit viewer
+
+## Phase 11 — Hardening & demo (R§10.9)
+- ☐ E2E suites · security tests · load smoke · a11y pass · observability
+- ☐ Seed + demo reset · demo accounts per role · demo script (R§10.8) · backup/restore drill

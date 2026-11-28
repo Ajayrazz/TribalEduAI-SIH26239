@@ -1,0 +1,9 @@
+# Each workstream owns its paths (MASTER-PLAN §9). Replace/extend with team members' GitHub handles.
+# Until the team is added, the repository owner reviews everything.
+*                         @Ajayrazz
+/apps/web/                @Ajayrazz
+/apps/api/                @Ajayrazz
+/apps/ai-service/         @Ajayrazz
+/infra/ /.github/         @Ajayrazz
+/docs/api/                @Ajayrazz
+/docs/policy-sources/     @Ajayrazz

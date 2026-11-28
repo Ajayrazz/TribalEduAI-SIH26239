@@ -1,0 +1,11 @@
+name: Bug
+description: Something does not work as specified
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "Steps, expected vs actual. Include the traceId from the error if shown. NO real personal data." }
+    validations: { required: true }
+  - type: dropdown
+    id: module
+    attributes: { label: Module, options: [web, api, ai-service, infra, docs] }

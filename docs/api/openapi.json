@@ -1,0 +1,284 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "description": "Core backend of TribalEduAI (SIH 2026, SIH26239). Prototype \u2014 DEMO data only.",
+    "title": "TribalEduAI Core API",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "description": "Same origin",
+      "url": "/"
+    }
+  ],
+  "tags": [
+    {
+      "description": "Platform status and diagnostics",
+      "name": "system"
+    },
+    {
+      "description": "Service-to-service callbacks (never browser-reachable)",
+      "name": "internal-ai"
+    }
+  ],
+  "paths": {
+    "/api/v1/system/ai-roundtrip": {
+      "post": {
+        "operationId": "startRoundTrip",
+        "responses": {
+          "202": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseRoundTrip"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        },
+        "summary": "Diagnostics: enqueue a PING job for the AI service (disabled in production)",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/api/v1/system/ai-roundtrip/{jobId}": {
+      "get": {
+        "operationId": "getRoundTrip",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jobId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseRoundTrip"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Diagnostics: poll a PING job",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/api/v1/system/status": {
+      "get": {
+        "operationId": "getStatus",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseSystemStatus"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Aggregated component status",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/internal/ai/jobs/{jobId}/result": {
+      "post": {
+        "operationId": "receive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jobId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobResultCallback"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMapStringObject"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Receive an AI job result (idempotent on resultId)",
+        "tags": [
+          "internal-ai"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiResponseMapStringObject": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "ApiResponseRoundTrip": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RoundTrip"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "ApiResponseSystemStatus": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SystemStatus"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "ComponentStatus": {
+        "type": "object",
+        "properties": {
+          "latencyMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "JobResultCallback": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          },
+          "output": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "resultId": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9-]{8,100}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SUCCEEDED",
+              "FAILED"
+            ]
+          }
+        },
+        "required": [
+          "resultId",
+          "status"
+        ]
+      },
+      "Meta": {
+        "type": "object",
+        "properties": {
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "RoundTrip": {
+        "type": "object",
+        "properties": {
+          "attempts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lastError": {
+            "type": "string"
+          },
+          "result": {},
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "SystemStatus": {
+        "type": "object",
+        "properties": {
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "components": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ComponentStatus"
+            }
+          },
+          "demoMode": {
+            "type": "boolean"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
