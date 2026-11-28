@@ -52,8 +52,8 @@ Statuses: **ACCEPTED (report)** = the report already decides it · **PROPOSED** 
 
 ## C2. Conflicts 1–6: final approval table (2026-11-28, updated with official-guideline evidence)
 
-Numbering is the one shown to the user. Mapping: 1=C-02, 2=C-03, 3=C-04/OD-P04, 4=C-05/D-028, 5=D-012, 6=C-06+C-07. **All six are PENDING the user's individual approval.**
-Nothing that depends on them (authentication, authorisation, schema, workflow) is implemented.
+Numbering is the one shown to the user. Mapping: 1=C-02, 2=C-03, 3=C-04/OD-P04, 4=C-05/D-028, 5=D-012, 6=C-06+C-07.
+**APPROVED individually by the user on 2026-11-28: all six as recommended, plus C-10 (declaration only) and C-11 (Post-Matric first, then NFST).** Each is now an ACCEPTED decision.
 
 | # | Original conflict | Evidence from official guidelines (new) | Recommended final decision | Technical impact |
 |---|---|---|---|---|
@@ -67,8 +67,8 @@ Nothing that depends on them (authentication, authorisation, schema, workflow) i
 ### New items from the research (also need the user's decision)
 | ID | Issue | Evidence | Recommendation |
 |---|---|---|---|
-| C-10 | **Aadhaar is mandatory in both schemes**, but the report says never store Aadhaar without lawful authorisation (R§4.1, R§8.6) | PMS: Aadhaar number in documents; Aadhaar-linked bank account (SRC-001 §3.2(d), §6(a)). NFST: Aadhaar mandatory under a Section 7 notification; DigiLocker uploads (SRC-002 §3.2). | Do **not** collect Aadhaar numbers. Record a declaration only. Rules PMS-R04 and NFST-R09 are always NEEDS_REVIEW ("verified outside TribalEduAI through the authorised channel"). State this limitation openly in the demo and report. |
-| C-11 | **Scope emphasis:** SIH26239 names NFST and NOS (MoTA-run Central Sector Schemes) as examples; Post-Matric is State-run, with MoTA only monitoring | sih.gov.in PS text; SRC-001 §5.3; dbttribal scheme list | Keep the approved M2 (Post-Matric) **or** make NFST the first workflow. If M2 stays Post-Matric, start NFST (selection committee + fellowship lifecycle) right after it, because evaluators will look for it. |
+| C-10 | **[ACCEPTED: declaration only]** **Aadhaar is mandatory in both schemes**, but the report says never store Aadhaar without lawful authorisation (R§4.1, R§8.6) | PMS: Aadhaar number in documents; Aadhaar-linked bank account (SRC-001 §3.2(d), §6(a)). NFST: Aadhaar mandatory under a Section 7 notification; DigiLocker uploads (SRC-002 §3.2). | Do **not** collect Aadhaar numbers. Record a declaration only. Rules PMS-R04 and NFST-R09 are always NEEDS_REVIEW ("verified outside TribalEduAI through the authorised channel"). State this limitation openly in the demo and report. |
+| C-11 | **[ACCEPTED: Post-Matric M2, NFST immediately after]** **Scope emphasis:** SIH26239 names NFST and NOS (MoTA-run Central Sector Schemes) as examples; Post-Matric is State-run, with MoTA only monitoring | sih.gov.in PS text; SRC-001 §5.3; dbttribal scheme list | Keep the approved M2 (Post-Matric) **or** make NFST the first workflow. If M2 stays Post-Matric, start NFST (selection committee + fellowship lifecycle) right after it, because evaluators will look for it. |
 
 ## D. Open decisions (status after review round 1, 2026-11-28)
 
@@ -77,9 +77,9 @@ Nothing that depends on them (authentication, authorisation, schema, workflow) i
 | OD-P01 | Report PDF in `docs/reference/` | OPEN: user to drop the file in |
 | OD-P02 | LLM provider | **ACCEPTED 2026-11-28: Google Gemini first**, behind the swappable `LlmProvider` interface (D-030, ADR 0003) |
 | OD-P03 | Pilot schemes | **ACCEPTED**: Post-Matric Scholarship for ST students and NFST, built from official MoTA guidelines. Values that can't be verified are marked NEEDS_VERIFICATION (see D-028). |
-| OD-P04 | Bank storage | Pending the user's approval of Conflict 3 |
-| OD-P05 | Ministry Administrator split | Pending the user's approval of Conflict 2 |
-| OD-P06 | Extra workflow states | Pending the user's approval of Conflict 6 |
+| OD-P04 | Bank storage | **ACCEPTED**: IFSC + last 4 digits + holder declaration only (Conflict 3) |
+| OD-P05 | Ministry Administrator split | **ACCEPTED**: SCHEME_ADMIN / SYSTEM_ADMIN split; only APPROVING_AUTHORITY decides (Conflict 2) |
+| OD-P06 | Extra workflow states | **ACCEPTED**: config-gated stage rejection, WITHDRAWN, deadline escalation (Conflict 6) |
 | OD-P07 | Languages EN and HI | PROPOSED (no objection raised) |
 | OD-P08 | Team | **ACCEPTED**: a team project. Module ownership, API contracts first, branches and PRs. |
 | OD-P09 | Deadline | Not confirmed. Plan uses relative milestones (MASTER-PLAN §9). |
@@ -132,6 +132,8 @@ The prototype treats each one as configuration with a clearly labelled demo defa
 | D-036 | The AI service keeps an in-memory, bounded job-ID idempotency guard in Phase 1; the API is the durable idempotency authority. A persistent store comes with the real pipeline in Phase 5. | Simplicity; the API dedupes on `resultId` and re-queues lost jobs |
 
 ## Log
+
+- 2026-11-28 — **User approved Conflicts 1–6, C-10 and C-11 individually** (AskUserQuestion). Phase 2 (identity, OTP, RBAC, profiles) unblocked.
 
 - 2026-11-28 — Tracks A/B: conflicts 1–6 re-presented with guideline evidence (C2); C-10 (Aadhaar) and C-11 (scope) raised; still PENDING approval.
 - 2026-11-28 — Capstone audit: 25 academic activities mapped (CAPSTONE-PROJECT-TRACKER.md); OD-P13…P18 raised; Phases 5b (integrity) and 6b (recommendation) plus the academic track added to TASK-TRACKER.

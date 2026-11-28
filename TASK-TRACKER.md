@@ -9,7 +9,7 @@ Legend: ☐ todo · ◐ in progress · ☑ done · ⏸ blocked (see DECISIONS) �
 - ☑ T0.4 DECISIONS.md (accepted, proposed, conflicts, open decisions)
 - ☑ T0.5 TASK-TRACKER.md
 - ☑ T0.6a LLM provider decided: Gemini first (OD-P02)
-- ⏸ T0.6b **Approval of Conflicts 1–6 (individually): blocks Phase 2**
+- ☑ T0.6b Conflicts 1–6, C-10, C-11 approved individually (2026-11-28)
 - ☑ T0.7 docs/ set of 10 files (done in T1.10)
 - ☐ T0.8 User adds the report PDF to docs/reference/ (OD-P01)
 
