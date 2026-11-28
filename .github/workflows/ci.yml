@@ -20,6 +20,7 @@ jobs:
       web: ${{ steps.filter.outputs.web }}
       ai: ${{ steps.filter.outputs.ai }}
       stack: ${{ steps.filter.outputs.stack }}
+      docs: ${{ steps.filter.outputs.docs }}
     steps:
       - uses: actions/checkout@v5
       - uses: dorny/paths-filter@v3
@@ -29,7 +30,8 @@ jobs:
             api: ['apps/api/**']
             web: ['apps/web/**']
             ai: ['apps/ai-service/**']
-            stack: ['apps/**', 'infra/**', 'scripts/**', 'tests/e2e/**', 'docs/api/**', '.env.example']
+            stack: ['apps/**', 'infra/**', 'scripts/**', 'tests/e2e/**', 'docs/api/**', 'docs/diagrams/er-current.md', '.env.example']
+            docs: ['**/*.md', 'scripts/check-mermaid.mjs', 'scripts/check-links.py']
 
   secrets-scan:
     runs-on: ubuntu-latest
@@ -90,6 +92,8 @@ jobs:
         run: make smoke
       - name: API contract drift check
         run: make contracts
+      - name: ER diagram in sync with live schema
+        run: python3 scripts/generate-er.py --check
       - name: Browser E2E + accessibility
         run: make e2e
       - name: Service logs on failure
@@ -99,10 +103,23 @@ jobs:
         if: failure()
         with: { name: playwright-report, path: tests/e2e/playwright-report, retention-days: 7 }
 
+  docs:
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: '24' }
+      - name: Relative links resolve
+        run: python3 scripts/check-links.py
+      - name: Mermaid diagrams render
+        run: node scripts/check-mermaid.mjs
+
   # Single required status check for branch protection (skipped jobs count as success).
   ci-ok:
     if: always()
-    needs: [secrets-scan, api, web, ai, stack]
+    needs: [secrets-scan, api, web, ai, stack, docs]
     runs-on: ubuntu-latest
     steps:
       - name: Verify no job failed
