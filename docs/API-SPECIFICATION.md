@@ -14,8 +14,27 @@ Base path `/api/v1` · JSON UTF-8 · UUID IDs, non-sequential public numbers · 
 Every response carries `X-Trace-Id`; a well-formed incoming `X-Trace-Id` is propagated.
 Errors never contain stack traces, SQL, prompts or storage keys.
 
+## Implemented endpoints (Phase 3, schemes)
+Machine-readable list: docs/api/openapi.json (32 paths in total).
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| GET | `/api/v1/schemes?year=&category=&availability=&q=` | public | published versions only; availability OPEN/UPCOMING/CLOSED computed in IST |
+| GET | `/api/v1/schemes/{code}?year=` | public | detail: summary, benefits, rules (with `source` and `verification`), documents, stages, source URI + SHA-256, content hash, other years |
+| GET / POST | `/api/v1/admin/schemes` | SCHEME_ADMIN | list schemes with versions; create a scheme (409 SCHEME_CODE_IN_USE) |
+| POST | `/api/v1/admin/schemes/{schemeId}/versions` | SCHEME_ADMIN | new DRAFT for an academic year, optionally `copyFromVersionId` |
+| GET / PUT | `/api/v1/admin/scheme-versions/{id}` | SCHEME_ADMIN | view (readiness, review trail, unverified counts); replace DRAFT content (`rowVersion`, 409 STALE_UPDATE) |
+| POST | `/api/v1/admin/scheme-versions/{id}/validate` | SCHEME_ADMIN | full readiness check, issues with JSON paths |
+| POST | `/api/v1/admin/scheme-versions/{id}/submit` | SCHEME_ADMIN | DRAFT → IN_REVIEW (full validation; rules hash recorded) |
+| POST | `/api/v1/admin/scheme-versions/{id}/return` | SCHEME_ADMIN, second person | IN_REVIEW → DRAFT; `notes` required |
+| POST | `/api/v1/admin/scheme-versions/{id}/approve` | SCHEME_ADMIN, second person | IN_REVIEW → PUBLISHED; `acknowledgeUnverifiedRules` required if any NEEDS_VERIFICATION item; retires the previous version for that year |
+| POST | `/api/v1/admin/scheme-versions/{id}/retire` | SCHEME_ADMIN | PUBLISHED → RETIRED (never deleted) |
+
+Scheme error codes: `SCHEME_CONTENT_INVALID` (400, `fieldErrors[].field` is a JSON path such as `rules.rules[2].source`), `SECOND_PERSON_REQUIRED` (409),
+`UNVERIFIED_RULES_NOT_ACKNOWLEDGED` (400), `NOTES_REQUIRED` (400), `INVALID_STATUS` (409), `SCHEME_CODE_IN_USE` (409), `NOT_FOUND` (404).
+All `/api/v1/admin/**` paths other than users (SYSTEM_ADMIN) and schemes (SCHEME_ADMIN) are denied by default (D-055).
+
 ## Implemented endpoints (Phase 2, identity and profile)
-Machine-readable list: docs/api/openapi.json (22 paths). Summary:
+Machine-readable list: docs/api/openapi.json. Summary:
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
 | POST | `/api/v1/auth/register` | public + CSRF | applicant registration; always 202 (no enumeration); OTP emailed |

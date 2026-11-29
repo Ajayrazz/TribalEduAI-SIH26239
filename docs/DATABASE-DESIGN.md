@@ -23,6 +23,15 @@ Extensions: `pgcrypto`, `vector`.
 `applicant_profiles` (AES-GCM DOB `bytea`; IFSC/last-4 CHECKs; income in paise; Aadhaar declaration boolean; `row_version`) · `applicant_profile_history` (field names only).
 Generated ER: [diagrams/er-current.md](diagrams/er-current.md).
 
+## Implemented (Phase 3, migration V20261129100000)
+`schemes` (code, EN/HI names and descriptions, category, administered_by, `is_demo`) · `scheme_versions` (academic year, version number, status
+DRAFT/IN_REVIEW/PUBLISHED/RETIRED, dates, source ref/URI/SHA-256, JSONB sections `config_json`, `form_schema`, `document_requirements`,
+`workflow_stages`, `rules_json`, `rules_hash`, `content_hash`, creator/submitter/approver, `row_version`) · `scheme_version_reviews` (human-readable trail).
+Constraints: approver ≠ creator and ≠ submitter (CHECK); PUBLISHED needs approver, timestamp and content hash (CHECK); one PUBLISHED version per scheme
+and year (partial unique index); trigger `scheme_versions_guard` blocks any change to PUBLISHED/RETIRED rows except PUBLISHED → RETIRED, and blocks deletes.
+The report's separate `form_schemas`, `document_requirements`, `eligibility_rule_sets` and `scheme_version_approvals` are folded into the version row and
+the review table (D-049); `guideline_documents` remain in docs/policy-sources (SOURCE-REGISTER) for now.
+
 ## Planned tables by phase
 | Phase | Tables (report names first; prompt additions *italic*) |
 |---|---|

@@ -6,9 +6,9 @@
 | **Problem statement** | Smart India Hackathon 2026, SIH26239 |
 | **Project type** | Final-year capstone project (team) |
 | **Report date** | 29 November 2026 |
-| **Reporting period** | Project inception to 28 November 2026 |
-| **Current stage** | Phase 2 (user identity and access control) implemented and tested; next: scheme configuration and the first application workflow |
-| **Overall progress** | Approximately 28% of the full capstone scope (method in §10) |
+| **Reporting period** | Project inception to 29 November 2026 |
+| **Current stage** | Phase 3 (scheme catalogue and versioned scheme configuration) implemented and tested; next: the first application workflow (Post-Matric) |
+| **Overall progress** | Approximately 30% of the full capstone scope (method in §10) |
 
 ## 1. Project objective
 
@@ -68,13 +68,19 @@ the first business capability was built and verified end to end:
 - *Audit:* every sign-in, failure, lockout, password reset, role change and denied access is written to the tamper-evident audit log.
 - *Demonstration data:* clearly labelled DEMO accounts for every role and fictional demo institutions.
 
+**Scheme management (Phase 3, 29 November 2026).**
+- *Public scheme catalogue:* anyone can browse published schemes, filter by year, type and whether applications are open, and open a detail page. Every eligibility rule, benefit, document and verification stage shows the official guideline section and page it comes from, and whether it has been verified against the source.
+- *Versioned configuration with four-eyes approval:* a scheme administrator drafts a version and submits it; a different administrator must approve it. Rules still marked "needs verification" must be explicitly acknowledged, and they can only send an application to officer review, never reject it. Once published, a version can no longer be changed: the database itself refuses the change.
+- *Post-Matric Scholarship (ST):* the rules transcribed from the official 2022 guideline (9 eligibility rules, 7 documents, 3 verification stages, benefit rates) are loaded as DEMO data **in review**. They are not published until a second team member checks them against the PDF.
+
 **Documentation.** Ten specification documents derived from the technical report, machine-readable API contracts, four
 architecture decision records, setup guides for each module, a contribution guide for the team, and a register for official policy sources.
 
 ## 3. Work in progress
 
-- Code review and merge of the Phase 2 work.
-- Second-person review of the transcribed scheme rules (prerequisite for configuring the Post-Matric scheme).
+- Code review and merge of the Phase 2 and Phase 3 work.
+- Second-person review of the Post-Matric configuration in the admin screen (approve as the second scheme administrator, or return it with notes).
+- Team decision on login and registration rate limits for students sharing one internet connection (computer labs, hostels, service centres).
 - Expanding the literature review and drafting wireframes.
 
 ## 4. Technical implementation highlights
@@ -94,10 +100,10 @@ architecture decision records, setup guides for each module, a contribution guid
 | Technical foundation (architecture, deployment, CI, audit log, AI job pipeline) | Implemented and tested |
 | Bilingual interface framework (English/Hindi) | Partially completed |
 | Registration, email verification, login, role-based access, applicant profile, officer administration | **Implemented and tested** (code review pending) |
-| Scheme management and discovery | Not started (designed) |
+| Scheme management and discovery | **Implemented and tested** (code review pending; Post-Matric configuration awaiting team review) |
 | Applications and document upload | Not started (designed; storage and pipeline ready) |
 | OCR document processing | Contract and pipeline in place; OCR engine not yet integrated |
-| Eligibility engine and scheme recommendation | Not started (designed) |
+| Eligibility engine and scheme recommendation | Rule format defined and validated; evaluation engine not started |
 | Multi-level officer verification | Not started (designed) |
 | Fellowship tracking | Not started (designed) |
 | Notifications and grievances | Not started |
@@ -107,7 +113,11 @@ architecture decision records, setup guides for each module, a contribution guid
 
 ## 6. Testing performed
 
-All results come from actual test runs (latest: 29 November 2026, Phase 2):
+All results come from actual test runs (latest: 29 November 2026, Phase 3):
+- **87 automated unit and integration tests** (58 backend, 18 web, 11 AI service), all passing. New tests cover the rule validator, the full approval lifecycle over the real API, the database refusing changes to published versions, and access control on every scheme endpoint.
+- **44 browser end-to-end tests** (desktop and mobile). Each one passed in local runs, though not all in one run: repeated runs hit the system's own sign-up rate limit, which is working as intended. A single clean run is taken in continuous integration. The new tests approve a scheme through the screens with two different administrators and check the public pages; accessibility scans report no WCAG 2.1 AA violations on the new pages.
+
+Phase 2 results (29 November 2026):
 - **66 automated unit and integration tests** (37 backend, 18 web, 11 AI service) and **32 browser end-to-end tests** on desktop and mobile, all passing. The browser tests run a real applicant journey (registration, reading the code from the local test mailbox, verification, sign-in, profile completion, sign-out) and an administrator creating a scoped officer. Automated WCAG 2.1 AA scans report no violations on any page.
 
 Earlier foundation results (28 November 2026):
@@ -130,15 +140,17 @@ Details: [TESTING-AND-DEFECT-REGISTER.md](TESTING-AND-DEFECT-REGISTER.md).
 | Both pilot schemes require Aadhaar, but the system design must not store Aadhaar without authorisation | Raised as a design decision for the team (not assumed) |
 | Testing found that the session cookie was missing its HttpOnly/SameSite protection, because of a framework configuration change | Cookie policy set explicitly and verified by an automated test |
 | Automated accessibility testing found insufficient colour contrast on some buttons | Colour token recalculated to meet WCAG AA in all states |
-| Eighteen defects in total found and recorded | Seventeen resolved or worked around; one fix awaiting merge |
+| Testing found that a signed-in user without the scheme-administrator role could see validation messages from an admin endpoint before being refused | Role check moved in front of input validation; all other admin paths denied by default |
+| Twenty-two defects in total found and recorded | Twenty-one resolved, mitigated or worked around; one fix awaiting merge |
 
 ## 8. Upcoming milestones
 
 The SIH demonstration date is not yet confirmed, so durations are estimates.
 1. **Requirements and design documents** (research review, SRS, diagrams, wireframes): starting now, in parallel with development.
 2. ~~Login and role-based access~~: **completed 29 November 2026** (tested; awaiting code review and merge).
-3. **First end-to-end workflow** (M2) for the Post-Matric Scholarship: register → apply → upload → eligibility → officer review → deficiency → approval → status tracking. About 2 weeks.
-4. **Full workflow, fellowship and notifications** (M3), **OCR and AI assistant** (M4), **hardening and demonstration** (M5).
+3. ~~Scheme catalogue and configuration~~: **completed 29 November 2026** (tested; awaiting code review, and team review of the Post-Matric rules).
+4. **First end-to-end workflow** (M2) for the Post-Matric Scholarship: register → apply → upload → eligibility → officer review → deficiency → approval → status tracking. About 2 weeks.
+5. **Full workflow, fellowship and notifications** (M3), **OCR and AI assistant** (M4), **hardening and demonstration** (M5).
 
 ## 9. Risks and dependencies
 
@@ -153,6 +165,7 @@ The SIH demonstration date is not yet confirmed, so durations are estimates.
 ## 10. Overall progress
 
 Progress is measured over the 25 capstone activities (research, design, development, AI, testing and academic documentation).
-Each activity gets an estimated completion percentage, and only verified work counts. The unweighted average is about **22%**
-(about 12% at the first audit, 22% after the research and design work, 28% after Phase 2). Registration, sign-in, role-based access
-and the applicant profile now work end to end. Scheme management, applications and the verification workflow are still ahead. The per-activity breakdown is maintained in [CAPSTONE-PROJECT-TRACKER.md](CAPSTONE-PROJECT-TRACKER.md).
+Each activity gets an estimated completion percentage, and only verified work counts. The unweighted average is about **30%**
+(about 12% at the first audit, 22% after the research and design work, 28% after Phase 2, 30% after Phase 3). Registration, sign-in,
+role-based access, the applicant profile and the scheme catalogue with approved, versioned scheme configuration now work end to end.
+Applications, document upload, eligibility evaluation and the verification workflow are still ahead. The per-activity breakdown is maintained in [CAPSTONE-PROJECT-TRACKER.md](CAPSTONE-PROJECT-TRACKER.md).

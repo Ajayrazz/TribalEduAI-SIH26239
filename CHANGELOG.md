@@ -2,6 +2,18 @@
 
 All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] — Phase 3: scheme catalogue and versioned configuration (branch feat/phase3-schemes)
+### Added
+- **API:** `schemes`, `scheme_versions`, `scheme_version_reviews` (Flyway); lifecycle DRAFT → IN_REVIEW → PUBLISHED → RETIRED with dual approval,
+  acknowledgement of NEEDS_VERIFICATION items, retire-previous on approval, rules hash and content hash; DB trigger making published versions immutable;
+  rule DSL v1.0 validator (allow-listed operators, typed operands, size/depth limits, source + verification on every rule and parameter);
+  public catalogue `GET /api/v1/schemes[/{code}]`; SCHEME_ADMIN API under `/api/v1/admin/schemes` and `/api/v1/admin/scheme-versions`; audit events.
+- **DEMO data:** Post-Matric Scholarship (ST) 2026-27 configuration transcribed from SRC-001 (9 rules, 7 documents, 3 stages, benefits), submitted for review only.
+- **Web:** public `/schemes` catalogue and `/schemes/[code]` detail (verification badges, source citations, checksum); admin `/admin/schemes` and version editor; EN/HI strings.
+- **Tests:** validator and availability unit tests, scheme lifecycle integration tests, schemes E2E (UI dual approval, catalogue, axe); smoke checks for the catalogue.
+### Fixed
+- DEF-020 (unauthorised callers saw validation errors before 403 on admin scheme routes), DEF-021 (approve/return failed when the optional acknowledgement flag was omitted).
+
 ## [Unreleased] — Phase 2: identity, access control, applicant profile (branch feat/phase2-identity)
 ### Added
 - **API:** registration with email OTP (hashed, expiring, attempt-limited, single-use, rate-limited); Argon2id login with lockout and no user enumeration;
