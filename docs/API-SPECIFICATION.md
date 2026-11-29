@@ -14,6 +14,26 @@ Base path `/api/v1` · JSON UTF-8 · UUID IDs, non-sequential public numbers · 
 Every response carries `X-Trace-Id`; a well-formed incoming `X-Trace-Id` is propagated.
 Errors never contain stack traces, SQL, prompts or storage keys.
 
+## Implemented endpoints (Phase 2, identity and profile)
+Machine-readable list: docs/api/openapi.json (22 paths). Summary:
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| POST | `/api/v1/auth/register` | public + CSRF | applicant registration; always 202 (no enumeration); OTP emailed |
+| POST | `/api/v1/auth/verify-email` | public + CSRF | 6-digit code → account ACTIVE |
+| POST | `/api/v1/auth/resend-verification` | public + CSRF | 202; cooldown 60 s, max 5/h |
+| POST | `/api/v1/auth/login` | public + CSRF | server session cookie `TEA_SESSION` (HttpOnly, SameSite=Lax); returns `/me` view |
+| POST | `/api/v1/auth/logout` | session + CSRF | 204; Spring Security filter endpoint (**not in generated OpenAPI**, TD-09) |
+| POST | `/api/v1/auth/password-reset/request` · `/confirm` | public + CSRF | reset or officer set-up; confirm revokes all sessions |
+| GET / PATCH | `/api/v1/me` | session | current user, scoped roles with scope names; language preference |
+| GET / PUT | `/api/v1/me/profile` · GET `/history` | APPLICANT | own profile only (no id in URL); PUT needs `rowVersion` (409 STALE_UPDATE) |
+| GET | `/api/v1/reference/states`, `/states/{id}/districts`, `/districts/{id}/institutions`, `/institutions/{id}` | public | reference data (no personal data) |
+| GET / POST | `/api/v1/admin/users` | SYSTEM_ADMIN | search; create officer (set-up code emailed) |
+| POST / DELETE | `/api/v1/admin/users/{id}/roles` · `/roles/{grantId}` | SYSTEM_ADMIN | grant/revoke scoped role (sessions revoked) |
+| POST | `/api/v1/admin/users/{id}/disable` · `/enable` | SYSTEM_ADMIN | disable revokes sessions; no self-administration |
+
+Error codes clients should handle: `VALIDATION_ERROR` (with fieldErrors), `INVALID_CREDENTIALS`, `EMAIL_NOT_VERIFIED`, `ACCOUNT_TEMPORARILY_LOCKED`, `ACCOUNT_DISABLED`,
+`INVALID_OR_EXPIRED_CODE`, `RATE_LIMITED` (429), `STALE_UPDATE` (409), `SEPARATION_OF_DUTIES` (409), `INVALID_SCOPE_FOR_ROLE`, `UNKNOWN_SCOPE`, `SELF_ADMINISTRATION`, `FORBIDDEN`, `UNAUTHENTICATED`.
+
 ## Implemented endpoints (Phase 1)
 | Method | Path | Auth | Purpose |
 |---|---|---|---|

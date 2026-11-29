@@ -19,6 +19,11 @@ AI_SERVICE_URL=http://localhost:${AI_HOST_PORT} ./mvnw spring-boot:run
 ```
 Or run `TestApiApplication` from the IDE, which starts throwaway Postgres and Redis containers.
 
+## Phase 2 configuration
+`PII_ENCRYPTION_KEY`, `HMAC_KEY` (base64 32 bytes; `make env` generates them; production refuses the dev defaults) · `MAIL_HOST/PORT/FROM` (Mailpit locally) ·
+`SESSION_COOKIE_SECURE` (true behind HTTPS) · `TRUST_FORWARDED_FOR` (only when the API is reachable solely via the proxy) · `DEMO_SEED`, `DEMO_ACCOUNT_PASSWORD` ·
+`BOOTSTRAP_ADMIN_EMAIL` (first system admin on a non-demo install). Existing `.env` files: run `make env` to append new keys.
+
 ## Layout
 `in.tribaleduai.api.<module>` — one package per module (see SYSTEM-ARCHITECTURE.md). Put private code in `<module>.internal`.
 Configuration: `src/main/resources/application.yml` (everything overridable by environment variables). Typed access: `AppProperties`.

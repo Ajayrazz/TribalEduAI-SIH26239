@@ -17,7 +17,7 @@ Checklist of academic deliverables. ☐ not started · ◐ partial · ☑ done (
 | 9 | API documentation | ◐ | docs/api/openapi.json, ai-service.openapi.json, docs/API-SPECIFICATION.md | Examples, auth flows, remaining endpoints |
 | 10 | DFD diagrams (L0, L1, L2) | ☑ draft | [docs/diagrams/dfd.md](docs/diagrams/dfd.md) | More L2s as modules are built |
 | 11 | Use-case, activity, sequence, component diagrams | ☑ draft | [use-case](docs/diagrams/use-case.md) · [activity](docs/diagrams/activity.md) · [sequence](docs/diagrams/sequence.md) · [component](docs/diagrams/component.md) | Update as features land |
-| 12 | Application modules | ◐ | foundation only (see CAPSTONE-PROJECT-TRACKER.md) | All business modules |
+| 12 | Application modules | ◐ | foundation + **identity, roles, applicant profile, officer admin (Phase 2)** | Schemes, applications, workflow, fellowship, grievances, analytics |
 | 13 | AI modules (OCR, eligibility/recommendation, fraud detection, chatbot) | ◐ | contracts, pipeline, LLM interface | Engines and evaluation |
 | 14 | Testing (unit, integration, E2E, UAT, defect register) | ◐ | TESTING-AND-DEFECT-REGISTER.md | Feature tests, UAT |
 | 15 | Deployment (CI/CD, cloud) | ◐ | Compose, CI, [single-VM design](docs/deployment/DEPLOYMENT-ARCHITECTURE.md) + validated configs | Hosting decision; deploy; restore drill |

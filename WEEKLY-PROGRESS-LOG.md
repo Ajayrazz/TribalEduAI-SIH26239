@@ -30,6 +30,14 @@ Add a new week at the top of the log (below this note) every week.
 - **Deployment:** single-VM, provider-independent design with a validated prod overlay, Caddyfile and backup script. Nothing provisioned.
 - **Quality:** CI now checks links, Mermaid rendering and ER sync.
 
+**Work completed (29 Nov 2026: Phase 2, identity and access)**
+- Conflicts 1–6, C-10 (Aadhaar declaration only) and C-11 (Post-Matric first, then NFST) approved individually by the team.
+- Implemented: registration + email OTP, Argon2id login with lockout, password reset with session revocation, Redis sessions, 12 scoped roles with separation of duties,
+  admin-created officers with set-up codes, applicant profile (encrypted DOB, bank last 4 only), localised emails (EN/HI), SMS interface (DEMO stub), audit of all auth events,
+  DEMO seed (13 role accounts, fictional institutions).
+- Web: register, verify, login, forgot/reset password, account dashboard, profile, admin users; EN/HI; path-preserving language switch.
+- Tests: API 37, web 18, E2E 32 (desktop + mobile, incl. axe), smoke 11, all passing. 7 defects found and fixed (DEF-012…018), including a missing HttpOnly flag on the session cookie.
+
 **Key findings:** (1) SIH26239 names NFST and NOS (MoTA-run) as its example schemes, while Post-Matric is State-run. (2) The Post-Matric guideline lets officers at every level
 **reject** with reasons, which affects Conflict 6. (3) NFST requires UGC/CSIR-NET from 2025-26, with 50/50 merit scoring. (4) Both schemes require Aadhaar, which conflicts with the no-Aadhaar design (new C-10).
 
@@ -46,7 +54,8 @@ Add a new week at the top of the log (below this note) every week.
 **Deliverables:** working foundation (commit `9a6038a`), CI pipeline, documentation set, tracking documents.
 
 **Next week's plan** (subject to team approval)
-- Approve the role model (Conflicts 1–6). Implement registration, login, email OTP and role-based access.
+- ~~Approve the role model; implement registration, login, email OTP, RBAC~~ (done 29 Nov).
+- Phase 3: scheme catalogue and versioned scheme configuration (Post-Matric DEMO from the transcribed rules, after second-person review).
 - Start the research documents: portal study and the literature review with verified references.
 - Collect the official Post-Matric and NFST guidelines into the policy-source register.
 - First diagrams: use case, DFD level 0/1, ER for the Phase 2–4 schema.

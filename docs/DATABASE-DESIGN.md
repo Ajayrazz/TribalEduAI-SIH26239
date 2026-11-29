@@ -17,6 +17,12 @@ Merged migrations are immutable. Hibernate runs with `ddl-auto: validate`; Flywa
 | `processed_messages` | idempotent consumers | PK (consumer, message_id) |
 Extensions: `pgcrypto`, `vector`.
 
+## Implemented (Phase 2, migration V20261128160000)
+`states`, `districts`, `institutions` (category CHECK per SRC-001 §3.2(f), `empanelled`, `is_demo`) · `users` (status, lockout, locale, `row_version`) ·
+`roles` (12 codes + allowed scope types) · `user_roles` (scope_type/scope_id with consistency CHECK; unique per grant) · `email_otps` (HMAC only, expiry, attempts, single use) ·
+`applicant_profiles` (AES-GCM DOB `bytea`; IFSC/last-4 CHECKs; income in paise; Aadhaar declaration boolean; `row_version`) · `applicant_profile_history` (field names only).
+Generated ER: [diagrams/er-current.md](diagrams/er-current.md).
+
 ## Planned tables by phase
 | Phase | Tables (report names first; prompt additions *italic*) |
 |---|---|

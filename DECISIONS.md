@@ -131,8 +131,26 @@ The prototype treats each one as configuration with a clearly labelled demo defa
 | D-035 | Vitest runs without `@vitejs/plugin-react` (Vite 8 compiles JSX with oxc) | Avoids a Babel 7/8 peer conflict with the shadcn CLI |
 | D-036 | The AI service keeps an in-memory, bounded job-ID idempotency guard in Phase 1; the API is the durable idempotency authority. A persistent store comes with the real pipeline in Phase 5. | Simplicity; the API dedupes on `resultId` and re-queues lost jobs |
 
+## H. Decisions made during Phase 2 (2026-11-29)
+
+| ID | Decision | Why |
+|---|---|---|
+| D-037 | Session cookie policy set explicitly (`TEA_SESSION`, HttpOnly, SameSite=Lax, Secure from `SESSION_COOKIE_SECURE`; true in the prod overlay) via a `CookieSerializer` bean | Boot 4 did not apply `server.servlet.session.cookie.*` to the Spring Session cookie (DEF-012). Asserted by AuthFlowIntegrationTest. |
+| D-038 | Spring Session uses the **indexed** Redis repository (`spring.session.data.redis.repository-type=indexed`), so all of a user's sessions can be revoked | FR-AUTH-04: logout everywhere on password reset, disable, role change. The Boot 4 key is `spring.session.data.redis.*` (DEF-013). |
+| D-039 | OTP parameters: 6 digits from a CSPRNG; HMAC-SHA256 stored; TTL 10 min (24 h for admin set-up codes); 5 attempts; 60 s resend cooldown; 5 per hour; a new code supersedes older ones; single use | Approved OTP design (2026-11-28), concrete values |
+| D-040 | Login hardening: lockout after 5 failures for 15 min; identical responses for unknown email and wrong password, plus a dummy Argon2 check (no timing enumeration); registration of an existing email gives the same response and sends an "account exists" email | OWASP authentication guidance; no user enumeration |
+| D-041 | Redis fixed-window rate limits with HMAC-hashed keys (register, login, OTP send/verify, diagnostics); fail open if Redis is down | Abuse protection across replicas without storing emails or IPs in clear |
+| D-042 | Role ↔ allowed-scope matrix stored in the `roles` table; SCHEME scope is rejected until schemes exist (Phase 3) | Single source of truth; Conflict 1 |
+| D-043 | Separation-of-duties matrix in `Role.conflictsWith` (system admin ⟂ scheme admin/approver/committee/auditor; scheme admin ⟂ approver; approver ⟂ committee; applicant and auditor hold no other role); no self-administration | Conflict 2, R§8.3 |
+| D-044 | Officers are created by SYSTEM_ADMIN and activate through an emailed 24 h set-up code (reuses the password-reset flow); the first admin of a non-demo install via `BOOTSTRAP_ADMIN_EMAIL`. No password ever appears in configuration. | No shared or default passwords |
+| D-045 | DEMO seed: real State and district names (public geography), **fictional institutions marked "(DEMO)"**, 13 accounts on the reserved `.test` domain; password only in the local `.env` | Synthetic, clearly labelled demo data |
+| D-046 | Profile API is `/me/profile` only (no id in any applicant URL); DOB encrypted with AES-256-GCM bound to the row (AAD); income stored in paise; history stores field names, not values | FR-AUTH-02 (IDOR-safe by design), R§4.1, data minimisation |
+| D-047 | Spring Boot's default in-memory user is disabled (`UserDetailsServiceAutoConfiguration` excluded) | DEF-018: no unused credentials |
+| D-048 | Destructive colour token darkened to `oklch(0.52 0.21 27.3)` | DEF-014: WCAG AA contrast on tinted buttons |
+
 ## Log
 
+- 2026-11-29 — Phase 2 implemented (identity, OTP, RBAC, profiles, admin, DEMO seed); D-037…D-048 recorded.
 - 2026-11-28 — **User approved Conflicts 1–6, C-10 and C-11 individually** (AskUserQuestion). Phase 2 (identity, OTP, RBAC, profiles) unblocked.
 
 - 2026-11-28 — Tracks A/B: conflicts 1–6 re-presented with guideline evidence (C2); C-10 (Aadhaar) and C-11 (scope) raised; still PENDING approval.

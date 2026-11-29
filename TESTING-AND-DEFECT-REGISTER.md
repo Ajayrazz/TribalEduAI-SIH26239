@@ -1,6 +1,7 @@
 # TESTING-AND-DEFECT-REGISTER.md — TribalEduAI
 
 Every result below comes from an actual run. Nothing is estimated or copied from plans.
+**Latest run (Phase 2, 2026-11-29, local):** API 37/37 · web 18/18 (+ lint, typecheck) · AI 11/11 (unchanged) · E2E 32/32 (desktop + mobile) · smoke 11/11 · contracts regenerated · ER in sync (12 tables).
 **Runs recorded:** local runs on 2026-11-28 (macOS, Docker Desktop) and GitHub Actions CI run
 [46152195579](https://github.com/Ajayrazz/TribalEduAI-SIH26239/actions/runs/46152195579) (push to `main`, commit `9a6038a`): all jobs passed.
 
@@ -8,10 +9,10 @@ Every result below comes from an actual run. Nothing is estimated or copied from
 
 | Suite | Tool | Count | Result (2026-11-28) | How to run |
 |---|---|---|---|---|
-| Backend unit + integration | JUnit 5, Testcontainers (PostgreSQL 17 + pgvector, Redis), ArchUnit | 14 | 14 pass | `make test-api` |
+| Backend unit + integration | JUnit 5, Testcontainers (PostgreSQL 17 + pgvector, Redis), ArchUnit | 37 | 37 pass (Phase 2) | `make test-api` |
 | AI service | pytest, ruff (Python 3.11 container) | 11 | 11 pass | `make test-ai` |
-| Web unit | Vitest, Testing Library, jsdom | 13 | 13 pass (+ lint, typecheck clean) | `make test-web` |
-| End-to-end + accessibility | Playwright + axe-core (desktop Chrome, Pixel 7) | 14 (7 × 2 devices) | 14 pass | `make e2e` |
+| Web unit | Vitest, Testing Library, jsdom | 18 | 18 pass (+ lint, typecheck clean) | `make test-web` |
+| End-to-end + accessibility | Playwright + axe-core (desktop Chrome, Pixel 7) | 32 (16 × 2 devices) | 32 pass | `make e2e` |
 | Smoke (running stack) | bash + curl | 11 checks | 11 pass | `make smoke` |
 | Contract drift | OpenAPI diff | 2 documents | no drift | `make contracts` |
 | Documentation | Mermaid render (mermaid-cli 11) | 14 diagrams | 14/14 render (after DEF-010 fix) | `make docs-check` |
@@ -52,6 +53,36 @@ Every result below comes from an actual run. Nothing is estimated or copied from
 | TC-WEB-03…08 | i18n | Accept-Language negotiation (6 cases) | en/hi as specified | as expected | PASS |
 | TC-WEB-09…11 | api client | CSRF cookie parsing; envelope unwrap + CSRF header; error mapping | as specified | as expected | PASS |
 | TC-WEB-12…13 | ui | Status chip shows text (not colour only); unknown status gets a neutral tone | as specified | as expected | PASS |
+| TC-AUTH-01 | identity | Register → login before verify → verify → reuse code → login → /me → logout → /me | 202 → 403 EMAIL_NOT_VERIFIED → 200 → 400 → 200 + cookie HttpOnly/SameSite=Lax → 200 → 204 → 401 | as expected | PASS |
+| TC-AUTH-02 | identity | OTP stored only as HMAC | 64-hex hash, code absent | as expected | PASS |
+| TC-AUTH-03 | identity | 5 wrong codes, then correct; expired code | all rejected | as expected | PASS |
+| TC-AUTH-04 | identity | Resend within cooldown | 202, no new email | as expected | PASS |
+| TC-AUTH-05 | identity | Register an existing email | 202 + "account exists" email | as expected | PASS |
+| TC-AUTH-06 | identity | Weak password | 400 field `password` | as expected | PASS |
+| TC-AUTH-07 | identity | Unknown email vs wrong password | identical 401 INVALID_CREDENTIALS | as expected | PASS |
+| TC-AUTH-08 | identity | 5 failures, then correct password | 429 ACCOUNT_TEMPORARILY_LOCKED; ACCOUNT_LOCKED audited once | as expected | PASS |
+| TC-AUTH-09 | identity | Password reset (unknown email gives the same response) | old session 401; old password 401; new password works | as expected | PASS |
+| TC-AUTH-10 | identity | Login without CSRF | 403 | as expected | PASS |
+| TC-AUTH-11 | identity | 4th registration of one email within an hour | 429 RATE_LIMITED | as expected | PASS |
+| TC-RBAC-01 | identity | Anonymous /me; applicant → /admin | 401; 403 + ACCESS_DENIED audited | as expected | PASS |
+| TC-RBAC-02 | identity | Admin creates INSTITUTION-scoped officer → set-up code → login | 201 PENDING; ACCOUNT_SETUP email; officer roles show the scope | as expected | PASS |
+| TC-RBAC-03 | identity | Bad scope for role, unknown scope, admin-created applicant, separation-of-duties conflicts | 400 / 400 / 400 / 409 | as expected | PASS |
+| TC-RBAC-04 | identity | Admin disables self | 403 SELF_ADMINISTRATION | as expected | PASS |
+| TC-RBAC-05 | identity | Disable user | sessions revoked; login 403 ACCOUNT_DISABLED | as expected | PASS |
+| TC-RBAC-06 | identity | Role grant | target's sessions revoked | as expected | PASS |
+| TC-RBAC-07 | identity | Jurisdiction: institution/district/state coverage | correct true/false | as expected | PASS |
+| TC-RBAC-08 | identity | Separation-of-duties matrix (unit) | as specified | as expected | PASS |
+| TC-PROF-01 | applicant | Empty profile → full update | 0% → 100%; DOB round-trips; masked bank XXXXXXXX4321; DOB ciphertext in DB; income stored in paise; history of 21 fields | as expected | PASS |
+| TC-PROF-02 | applicant | Stale rowVersion | 409 STALE_UPDATE | as expected | PASS |
+| TC-PROF-03 | applicant | District not in state; bad IFSC; 12-digit "last4" | 400 with the matching field | as expected | PASS |
+| TC-PROF-04 | applicant | Applicant B cannot see A's data; officer has no profile | empty for B; 403 for officer | as expected | PASS |
+| TC-WEB-14…17 | web | API error codes localised EN/HI; fallbacks; code-key parity; field-error mapping | as specified | as expected | PASS |
+| TC-WEB-18 | web | FormField: exact accessible name, aria-required, aria-describedby | as specified | as expected | PASS |
+| E2E-08 | full stack | Register in UI → OTP read from Mailpit → verify → login → fill profile → save → history → sign out → guarded route redirects | completes | as expected | PASS (2 devices) |
+| E2E-09 | full stack | Hindi login with unknown email | localised non-revealing error | as expected | PASS (2 devices) |
+| E2E-10 | full stack | DEMO sysadmin creates a scoped officer in UI (set-up email arrives); DEMO applicant blocked from admin in UI and API (403) | as specified | as expected | PASS (2 devices) |
+| E2E-11…15 | a11y | axe WCAG 2.1 AA on /en/login, /en/register, /hi/register, /en/forgot-password, signed-in profile and admin | 0 violations (after DEF-014 fix) | 0 | PASS (2 devices) |
+| E2E-16 | web | Language switch keeps page and query | /hi/login?email=… prefilled | as expected | PASS (2 devices) |
 | E2E-01 | web | `/` redirects to a locale; DEMO notice shown | /en or /hi | as expected | PASS (2 devices) |
 | E2E-02 | web i18n | Switch to Hindi | URL /hi, `lang="hi"`, Hindi heading | as expected | PASS (2 devices) |
 | E2E-03 | full stack | Status page: all 4 components Working; round trip completes | SUCCEEDED, `"pong": true` | as expected | PASS (2 devices) |
@@ -75,18 +106,27 @@ These defects were found during Phase 1 development and are recorded honestly.
 | DEF-008 | Low (tooling) | web | npm peer conflict when installing `@vitejs/plugin-react` | Babel 7 (shadcn CLI) vs Babel 8 optional peer | Plugin not needed with Vite 8 (D-035) | WORKED AROUND | PASS |
 | DEF-010 | Low | docs | 2 sequence diagrams failed to render | `;` inside a Mermaid message ends the statement | Rephrased the messages; added the render check to CI so it can't regress | FIXED | PASS (14/14) |
 | DEF-011 | Low (tooling) | research | Fetch tool rejected tribal.nic.in ("unable to get local issuer certificate") | The fetch tool's CA store lacks the site's chain | Downloaded with curl using the OS trust store; TLS verified, no checks disabled | WORKED AROUND | n/a |
+| DEF-012 | **High (security)** | api | Session cookie was `SESSION` **without HttpOnly or SameSite** | Boot 4 does not apply `server.servlet.session.cookie.*` to the Spring Session cookie | Explicit `CookieSerializer` (D-037); test asserts the Set-Cookie flags | FIXED | PASS |
+| DEF-013 | High | api | App failed to start: no `FindByIndexNameSessionRepository`; the Phase 1 namespace setting was silently ignored | Boot 4 moved the keys to `spring.session.data.redis.*` | Correct keys (D-038) | FIXED | PASS |
+| DEF-014 | Medium (a11y) | web | 19 colour-contrast failures (4.0:1) on "Disable" buttons | shadcn destructive token on a 10% tint | Darker token, computed to ≥ 5.1:1 in all states (D-048) | FIXED | PASS (axe 0) |
+| DEF-015 | Medium (a11y) | web | Required-field "*" sat inside `<label>`; required state not exposed to assistive technology | Label markup | Asterisk outside the label; `aria-required` on controls; unit test | FIXED | PASS |
+| DEF-016 | Low | infra | `.env` not shell-sourceable (unquoted value with spaces and `<>`) | `.env.example` value | Quoted | FIXED | PASS |
+| DEF-017 | Low (UX) | web | Language switch always went to the home page, losing form progress | Static links | Path- and query-preserving switcher; E2E-16 | FIXED | PASS |
+| DEF-018 | Medium (security hygiene) | api | Boot created an unused in-memory user with a generated password | UserDetailsServiceAutoConfiguration | Excluded (D-047) | FIXED | verified in logs |
 | DEF-009 | Medium | CI | Dependabot opened PRs that bump runtimes against decisions (Python 3.15, Java 24, Node 26, TS 7) | No ignore rules in the Dependabot config | PR #14 adds ignore rules and grouping | FIX IN REVIEW (PR #14 open) | pending merge |
 
 ## 4. Known technical debt (not defects, tracked for later phases)
 
 | ID | Item | Risk | Planned resolution |
 |---|---|---|---|
-| TD-01 | Diagnostics endpoint (`POST /api/v1/system/ai-roundtrip`) is public and enabled by default | Abuse if deployed with the default setting | Default to `false` outside `local`; rate limit (Phase 2) |
+| TD-01 | ~~Diagnostics endpoint public and enabled by default~~ | — | **RESOLVED (Phase 2):** default `false`; 10/min per IP rate limit; disabled in the prod overlay |
 | TD-02 | AI service job-ID dedupe is in memory | Lost on restart (API dedupe still protects correctness) | Persistent store in Phase 5 (D-036) |
 | TD-03 | GitHub Actions pinned by major tag, not SHA; `dorny/paths-filter@v3` runs on deprecated Node 20 | Supply chain / future breakage | Merge grouped action updates; SHA-pin in Phase 11 |
 | TD-04 | `node:24-alpine` not pinned to a patch version | Non-reproducible web image | Pin a patch tag |
 | TD-05 | Starlette deprecation warning for the httpx-based TestClient | Future test breakage | Follow the upstream migration when stable |
 | TD-06 | No Content-Security-Policy on web yet | XSS hardening | With the authenticated UI (Phase 2) |
+| TD-08 | Client-side format messages on the profile form, and server field-error texts, are English-only (error **codes** are localised) | Hindi users see some English field hints | Move format messages into the dictionaries (Phase 4 forms work) |
+| TD-09 | `POST /api/v1/auth/logout` is a Spring Security filter endpoint, so it is absent from the generated OpenAPI | Contract incompleteness | Documented manually in docs/API-SPECIFICATION.md |
 | TD-07 | Job dispatcher calls the AI service synchronously within the scheduler tick | Throughput under load | Acceptable for the pilot; revisit at load test (Phase 11) |
 
 ## 5. UAT

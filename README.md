@@ -33,6 +33,12 @@ Open **http://localhost:3000**. The status page (`/en/system`) shows live compon
 | Mailpit (email sink) | http://localhost:8026 | captured emails, never delivered |
 | Object storage console (RustFS) | http://localhost:9011 | private bucket |
 
+### DEMO accounts (local only)
+`make up` seeds one account per role on the reserved `.test` domain, e.g. `applicant.demo@tribaleduai.test`, `institute.ranchi.demo@tribaleduai.test`,
+`district.ranchi.demo@…`, `state.jharkhand.demo@…`, `ministry.demo@…`, `committee.demo@…`, `approver.demo@…`, `scheme.admin1.demo@…`, `scheme.admin2.demo@…`,
+`fellowship.demo@…`, `grievance.demo@…`, `auditor.demo@…`, `sysadmin.demo@…`. The password is the value of `DEMO_ACCOUNT_PASSWORD` in your generated `.env`.
+Emails (OTP codes, officer set-up codes) are captured by Mailpit at http://localhost:8026 and never delivered. Institutions are fictional and marked "(DEMO)".
+
 If a port clashes with other software, change it in `.env` (`*_HOST_PORT`). `make help` lists every command.
 `make reset-demo` **deletes local data volumes** and starts a clean stack.
 
@@ -79,5 +85,5 @@ make e2e         # Playwright + axe accessibility checks (desktop & mobile)
 
 ## Status
 
-**Phase 1 (Foundation) is complete.** Authentication, schemes, applications and the remaining modules follow the
-phases in [MASTER-PLAN.md](MASTER-PLAN.md).
+**Phase 1 (Foundation) and Phase 2 (identity, email OTP, scoped roles, applicant profile) are implemented and tested.** Schemes, applications and the
+verification workflow follow the phases in [MASTER-PLAN.md](MASTER-PLAN.md).

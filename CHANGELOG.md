@@ -2,6 +2,22 @@
 
 All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] — Phase 2: identity, access control, applicant profile (branch feat/phase2-identity)
+### Added
+- **API:** registration with email OTP (hashed, expiring, attempt-limited, single-use, rate-limited); Argon2id login with lockout and no user enumeration;
+  password reset that revokes all sessions; Redis-indexed server sessions (`TEA_SESSION`, HttpOnly, SameSite=Lax, Secure in production); 12 roles with
+  scope (state/district/institution) and separation of duties; SYSTEM_ADMIN user administration (create officer + set-up code, grant/revoke, disable/enable,
+  sessions revoked on change); `/me`; applicant profile `/me/profile` (AES-GCM encrypted DOB, IFSC + last 4 only, Aadhaar declaration only, completeness,
+  field-level history, optimistic locking); reference data API; localised EN/HI emails; SMS interface with DEMO stub; audit of all auth and admin events;
+  first-admin bootstrap; DEMO seeding (13 role accounts on `.test`, fictional institutions); `JurisdictionPolicy` for later work queues.
+- **Web:** register, verify email, login, forgot/reset password, account dashboard, profile (cascading selects, completeness meter, history), admin users;
+  session provider and route guard; localised error codes; accessible `FormField` (aria-required, aria-describedby); path-preserving language switch.
+- **Infra:** `scripts/make-env.sh` (generates PII/HMAC keys and the DEMO password; `--add-missing`); Mailpit wired as SMTP; prod overlay sets Secure cookies and disables API docs.
+### Fixed
+- DEF-012…018 (see TESTING-AND-DEFECT-REGISTER.md), including the Spring Session cookie missing HttpOnly/SameSite under Boot 4, and colour contrast of destructive buttons.
+### Security
+- Diagnostics endpoint off by default and rate-limited (TD-01 resolved); Spring Boot's default in-memory user removed.
+
 ## [Unreleased] — documentation and research (branch docs/capstone-research-srs-diagrams)
 ### Added
 - Capstone tracking system: tracker with traceability matrix, mentor report, weekly log, technical decisions, test and defect register, deliverables checklist.
