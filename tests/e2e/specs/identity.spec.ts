@@ -64,8 +64,8 @@ test.describe("Phase 2 identity", () => {
     await login(page, "sysadmin.demo@tribaleduai.test", DEMO_PASSWORD);
     await page.getByRole("link", { name: "Manage users" }).click();
     const officer = unique("ino");
-    await page.getByLabel("Officer email").fill(officer);
-    await page.getByLabel("Role").selectOption("INSTITUTION_VERIFIER");
+    await page.getByLabel("Officer email", { exact: true }).fill(officer);
+    await page.getByLabel("Role", { exact: true }).selectOption("INSTITUTION_VERIFIER");
     await page.getByLabel("State", { exact: true }).selectOption({ label: "Jharkhand" });
     await page.getByLabel("District", { exact: true }).selectOption({ label: "Ranchi" });
     await page.getByLabel("Institution", { exact: true }).selectOption({ label: "Demo Government Degree College, Ranchi (DEMO)" });
