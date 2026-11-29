@@ -97,6 +97,7 @@ services:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
       object-storage: { condition: service_healthy }
+      mailpit: { condition: service_started }
       ai-service: { condition: service_started }
     environment:
       APP_ENV: ${APP_ENV:-local}
@@ -114,6 +115,18 @@ services:
       AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN}
       API_INTERNAL_TOKEN: ${API_INTERNAL_TOKEN}
       API_CALLBACK_BASE_URL: http://api:8080
+      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?set PII_ENCRYPTION_KEY in .env (make env)}
+      HMAC_KEY: ${HMAC_KEY:?set HMAC_KEY in .env (make env)}
+      # The API is reachable only through the web proxy (host port bound to 127.0.0.1), so X-Forwarded-For is trusted.
+      TRUST_FORWARDED_FOR: "true"
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+      MAIL_FROM: ${MAIL_FROM:-TribalEduAI DEMO <no-reply@tribaleduai.test>}
+      WEB_BASE_URL: http://localhost:${WEB_HOST_PORT:-3000}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      DEMO_SEED: ${DEMO_SEED:-false}
+      DEMO_ACCOUNT_PASSWORD: ${DEMO_ACCOUNT_PASSWORD:-}
     ports:
       - "127.0.0.1:${API_HOST_PORT:-8080}:8080"
 

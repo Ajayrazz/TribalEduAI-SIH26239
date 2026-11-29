@@ -131,8 +131,41 @@ The prototype treats each one as configuration with a clearly labelled demo defa
 | D-035 | Vitest runs without `@vitejs/plugin-react` (Vite 8 compiles JSX with oxc) | Avoids a Babel 7/8 peer conflict with the shadcn CLI |
 | D-036 | The AI service keeps an in-memory, bounded job-ID idempotency guard in Phase 1; the API is the durable idempotency authority. A persistent store comes with the real pipeline in Phase 5. | Simplicity; the API dedupes on `resultId` and re-queues lost jobs |
 
+## H. Decisions made during Phase 2 (2026-11-29)
+
+| ID | Decision | Why |
+|---|---|---|
+| D-037 | Session cookie policy set explicitly (`TEA_SESSION`, HttpOnly, SameSite=Lax, Secure from `SESSION_COOKIE_SECURE`; true in the prod overlay) via a `CookieSerializer` bean | Boot 4 did not apply `server.servlet.session.cookie.*` to the Spring Session cookie (DEF-012). Asserted by AuthFlowIntegrationTest. |
+| D-038 | Spring Session uses the **indexed** Redis repository (`spring.session.data.redis.repository-type=indexed`), so all of a user's sessions can be revoked | FR-AUTH-04: logout everywhere on password reset, disable, role change. The Boot 4 key is `spring.session.data.redis.*` (DEF-013). |
+| D-039 | OTP parameters: 6 digits from a CSPRNG; HMAC-SHA256 stored; TTL 10 min (24 h for admin set-up codes); 5 attempts; 60 s resend cooldown; 5 per hour; a new code supersedes older ones; single use | Approved OTP design (2026-11-28), concrete values |
+| D-040 | Login hardening: lockout after 5 failures for 15 min; identical responses for unknown email and wrong password, plus a dummy Argon2 check (no timing enumeration); registration of an existing email gives the same response and sends an "account exists" email | OWASP authentication guidance; no user enumeration |
+| D-041 | Redis fixed-window rate limits with HMAC-hashed keys (register, login, OTP send/verify, diagnostics); fail open if Redis is down | Abuse protection across replicas without storing emails or IPs in clear |
+| D-042 | Role ↔ allowed-scope matrix stored in the `roles` table; SCHEME scope is rejected until schemes exist (Phase 3) | Single source of truth; Conflict 1 |
+| D-043 | Separation-of-duties matrix in `Role.conflictsWith` (system admin ⟂ scheme admin/approver/committee/auditor; scheme admin ⟂ approver; approver ⟂ committee; applicant and auditor hold no other role); no self-administration | Conflict 2, R§8.3 |
+| D-044 | Officers are created by SYSTEM_ADMIN and activate through an emailed 24 h set-up code (reuses the password-reset flow); the first admin of a non-demo install via `BOOTSTRAP_ADMIN_EMAIL`. No password ever appears in configuration. | No shared or default passwords |
+| D-045 | DEMO seed: real State and district names (public geography), **fictional institutions marked "(DEMO)"**, 13 accounts on the reserved `.test` domain; password only in the local `.env` | Synthetic, clearly labelled demo data |
+| D-046 | Profile API is `/me/profile` only (no id in any applicant URL); DOB encrypted with AES-256-GCM bound to the row (AAD); income stored in paise; history stores field names, not values | FR-AUTH-02 (IDOR-safe by design), R§4.1, data minimisation |
+| D-047 | Spring Boot's default in-memory user is disabled (`UserDetailsServiceAutoConfiguration` excluded) | DEF-018: no unused credentials |
+| D-048 | Destructive colour token darkened to `oklch(0.52 0.21 27.3)` | DEF-014: WCAG AA contrast on tinted buttons |
+
+## I. Decisions made during Phase 3 (2026-11-29)
+
+| ID | Decision | Why |
+|---|---|---|
+| D-049 | One `scheme_versions` row holds a version's whole configuration (summary/benefits, form schema, document checklist, workflow stages, rule set) as **validated JSONB sections**, instead of separate tables per section | A version is published and pinned as a unit; one row + one content hash makes immutability and "which rules applied to this application?" trivial. Structure is enforced by `SchemeContentValidator` |
+| D-050 | Immutability enforced twice: the service refuses edits outside DRAFT, and a **database trigger** blocks any change to a PUBLISHED/RETIRED row except PUBLISHED→RETIRED, and blocks deletes. One PUBLISHED version per scheme + academic year (partial unique index) | R§6.9: published configuration never changes; defence in depth against direct SQL |
+| D-051 | **Dual approval:** the approver must differ from the creator and the submitter (service check + DB CHECK constraint). Approval with any NEEDS_VERIFICATION rule/parameter requires an explicit acknowledgement. Approving retires the previously published version for the same year | Conflict 4 / D-028, R§6.3; four-eyes on policy configuration |
+| D-052 | Rule DSL v1.0 is a JSON tree with an allow-list of 15 operators, typed operands (`fact` `ns.name`, `param`, `const`, `DATE_DIFF`), depth ≤ 8 and ≤ 300 nodes; no code, SQL or eval. Every rule/parameter carries `source{ref, section/page}` and `verification`; `onUnknown` must be NEEDS_REVIEW; a VERIFIED rule cannot use an unverified parameter; a verified parameter needs a value | FR-ELG-02, D-028: missing or uncertain facts lead to officer review, never to rejection |
+| D-053 | Workflow stage codes are fixed (INSTITUTE, UNIVERSITY, DISTRICT, STATE, MINISTRY), each mapped to one approved role, and each stage declares `canReject` | Conflicts 5 and 6 |
+| D-054 | The Post-Matric (ST) DEMO configuration (SRC-001, academic year 2026-27, illustrative dates 1 Nov 2026–31 Mar 2027) is seeded as scheme.admin1 and **only submitted for review**. It is never auto-published; a team member must check it against the PDF and approve it as scheme.admin2. PMS-R07 (Top Class Institute exclusion) and its institute list stay NEEDS_VERIFICATION until the list is collected | "All extracted eligibility rules must be reviewed before being configured and published" |
+| D-055 | Scheme admin routes are protected at **URL level** (`hasRole SCHEME_ADMIN`) as well as by method security; any other `/api/v1/admin/**` path is denied by default | DEF-020: request-body validation ran before method security, so unauthorised callers got field errors instead of 403 |
+| D-056 | The public catalogue is read-only and anonymous, shows PUBLISHED versions only, and computes availability (UPCOMING/OPEN/CLOSED, both boundary days open) in IST | FR-SCH-01; consistent dates for all users |
+| D-057 | Admin scheme editor edits each section as JSON with server-side validation and path-level issue lists; structured visual editors are deferred | Ships a safe, complete lifecycle now; a form builder UI is P2 polish (TD-10) |
+
 ## Log
 
+- 2026-11-29 — Phase 3 implemented (scheme catalogue, versioned configuration, dual approval, rule DSL validator, Post-Matric DEMO seed in review); D-049…D-057 recorded.
+- 2026-11-29 — Phase 2 implemented (identity, OTP, RBAC, profiles, admin, DEMO seed); D-037…D-048 recorded.
 - 2026-11-28 — **User approved Conflicts 1–6, C-10 and C-11 individually** (AskUserQuestion). Phase 2 (identity, OTP, RBAC, profiles) unblocked.
 
 - 2026-11-28 — Tracks A/B: conflicts 1–6 re-presented with guideline evidence (C2); C-10 (Aadhaar) and C-11 (scope) raised; still PENDING approval.

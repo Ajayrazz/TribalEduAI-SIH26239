@@ -13,15 +13,1123 @@
   ],
   "tags": [
     {
+      "description": "Current user",
+      "name": "me"
+    },
+    {
+      "description": "Officer accounts and scoped role grants",
+      "name": "admin-users"
+    },
+    {
       "description": "Platform status and diagnostics",
       "name": "system"
     },
     {
+      "description": "Scheme configuration and dual-approval publishing",
+      "name": "admin-schemes"
+    },
+    {
+      "description": "Applicant profile",
+      "name": "applicant-profile"
+    },
+    {
+      "description": "States, districts and institutions",
+      "name": "reference"
+    },
+    {
+      "description": "Public scheme catalogue",
+      "name": "schemes"
+    },
+    {
       "description": "Service-to-service callbacks (never browser-reachable)",
       "name": "internal-ai"
+    },
+    {
+      "description": "Registration, email OTP, login, password reset",
+      "name": "auth"
     }
   ],
   "paths": {
+    "/api/v1/admin/scheme-versions/{id}": {
+      "get": {
+        "operationId": "get_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVersionView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Version detail with readiness check and review trail",
+        "tags": [
+          "admin-schemes"
+        ]
+      },
+      "put": {
+        "operationId": "update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateVersionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVersionView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Replace a DRAFT's content (structural validation; rowVersion required)",
+        "tags": [
+          "admin-schemes"
+        ]
+      }
+    },
+    "/api/v1/admin/scheme-versions/{id}/approve": {
+      "post": {
+        "operationId": "approve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVersionView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Second-person approval: publishes the version and retires the previous one for the same year",
+        "tags": [
+          "admin-schemes"
+        ]
+      }
+    },
+    "/api/v1/admin/scheme-versions/{id}/retire": {
+      "post": {
+        "operationId": "retire",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVersionView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Retire a published version (it stays readable and pinned to existing applications)",
+        "tags": [
+          "admin-schemes"
+        ]
+      }
+    },
+    "/api/v1/admin/scheme-versions/{id}/return": {
+      "post": {
+        "operationId": "returnToDraft",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVersionView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Return to DRAFT with notes (reviewer must be a different person)",
+        "tags": [
+          "admin-schemes"
+        ]
+      }
+    },
+    "/api/v1/admin/scheme-versions/{id}/submit": {
+      "post": {
+        "operationId": "submit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVersionView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Submit a valid DRAFT for second-person review",
+        "tags": [
+          "admin-schemes"
+        ]
+      }
+    },
+    "/api/v1/admin/scheme-versions/{id}/validate": {
+      "post": {
+        "operationId": "validate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseValidationResult"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Full readiness check (what submission requires)",
+        "tags": [
+          "admin-schemes"
+        ]
+      }
+    },
+    "/api/v1/admin/schemes": {
+      "get": {
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListSchemeSummary"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "All schemes with their versions",
+        "tags": [
+          "admin-schemes"
+        ]
+      },
+      "post": {
+        "operationId": "create_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSchemeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMapStringUUID"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create a scheme (DEMO-labelled)",
+        "tags": [
+          "admin-schemes"
+        ]
+      }
+    },
+    "/api/v1/admin/schemes/{schemeId}/versions": {
+      "post": {
+        "operationId": "createVersion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schemeId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVersionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVersionView"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create a DRAFT version for an academic year (optionally copied from an earlier version)",
+        "tags": [
+          "admin-schemes"
+        ]
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "operationId": "search",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListUserSummary"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Search users by email fragment (max 50)",
+        "tags": [
+          "admin-users"
+        ]
+      },
+      "post": {
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUserSummary"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create an officer account; a set-up code is emailed to the officer",
+        "tags": [
+          "admin-users"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{userId}/disable": {
+      "post": {
+        "operationId": "disable",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUserSummary"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Disable an account (revokes its sessions)",
+        "tags": [
+          "admin-users"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{userId}/enable": {
+      "post": {
+        "operationId": "enable",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUserSummary"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Re-enable an account",
+        "tags": [
+          "admin-users"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{userId}/roles": {
+      "post": {
+        "operationId": "grant",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUserSummary"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Grant a scoped role (revokes the user's sessions)",
+        "tags": [
+          "admin-users"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{userId}/roles/{grantId}": {
+      "delete": {
+        "operationId": "revoke",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "grantId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUserSummary"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Revoke a role grant (revokes the user's sessions)",
+        "tags": [
+          "admin-users"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMeView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Sign in; creates a server-side session (HttpOnly cookie)",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/password-reset/confirm": {
+      "post": {
+        "operationId": "confirmReset",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMessage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Set a new password with the emailed code; signs the user out everywhere",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/password-reset/request": {
+      "post": {
+        "operationId": "requestReset",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMessage"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        },
+        "summary": "Email a password reset code (same response for unknown emails)",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "operationId": "register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMessage"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        },
+        "summary": "Register an applicant account; a verification code is emailed (same response if the email exists)",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/resend-verification": {
+      "post": {
+        "operationId": "resend",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMessage"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        },
+        "summary": "Resend the verification code (cooldown and hourly limit apply)",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/verify-email": {
+      "post": {
+        "operationId": "verify",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEmailRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMessage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Verify the email with the 6-digit code",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "get_2",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMeView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Current user and scoped roles",
+        "tags": [
+          "me"
+        ]
+      },
+      "patch": {
+        "operationId": "update_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocaleUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMeView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Update preferences (language)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/profile": {
+      "get": {
+        "operationId": "get",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseProfileView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Get my profile (created empty on first access) with completeness",
+        "tags": [
+          "applicant-profile"
+        ]
+      },
+      "put": {
+        "operationId": "put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseProfileView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Replace my profile (optimistic locking via rowVersion)",
+        "tags": [
+          "applicant-profile"
+        ]
+      }
+    },
+    "/api/v1/me/profile/history": {
+      "get": {
+        "operationId": "history",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListHistoryEntry"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Which fields changed, when and by whom (values are not stored)",
+        "tags": [
+          "applicant-profile"
+        ]
+      }
+    },
+    "/api/v1/reference/districts/{districtId}/institutions": {
+      "get": {
+        "operationId": "institutions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "districtId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListInstitutionRef"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List institutions in a district",
+        "tags": [
+          "reference"
+        ]
+      }
+    },
+    "/api/v1/reference/institutions/{institutionId}": {
+      "get": {
+        "operationId": "institution",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institutionId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseInstitutionRef"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Get one institution (with its district and state)",
+        "tags": [
+          "reference"
+        ]
+      }
+    },
+    "/api/v1/reference/states": {
+      "get": {
+        "operationId": "states",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListStateRef"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List states",
+        "tags": [
+          "reference"
+        ]
+      }
+    },
+    "/api/v1/reference/states/{stateId}/districts": {
+      "get": {
+        "operationId": "districts",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "stateId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListDistrictRef"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List districts of a state",
+        "tags": [
+          "reference"
+        ]
+      }
+    },
+    "/api/v1/schemes": {
+      "get": {
+        "operationId": "list_1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "availability",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListCatalogueItem"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List published schemes (filters: academic year, category, availability OPEN/UPCOMING/CLOSED, text)",
+        "tags": [
+          "schemes"
+        ]
+      }
+    },
+    "/api/v1/schemes/{code}": {
+      "get": {
+        "operationId": "detail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseCatalogueDetail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Scheme detail: eligibility rules with sources, documents, stages, benefits, dates (latest published year unless given)",
+        "tags": [
+          "schemes"
+        ]
+      }
+    },
     "/api/v1/system/ai-roundtrip": {
       "post": {
         "operationId": "startRoundTrip",
@@ -141,12 +1249,180 @@
   },
   "components": {
     "schemas": {
+      "ApiResponseCatalogueDetail": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CatalogueDetail"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "ApiResponseInstitutionRef": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/InstitutionRef"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "ApiResponseListCatalogueItem": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogueItem"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "ApiResponseListDistrictRef": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DistrictRef"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "ApiResponseListHistoryEntry": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryEntry"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "ApiResponseListInstitutionRef": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstitutionRef"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "ApiResponseListSchemeSummary": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SchemeSummary"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "ApiResponseListStateRef": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StateRef"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "ApiResponseListUserSummary": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserSummary"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
       "ApiResponseMapStringObject": {
         "type": "object",
         "properties": {
           "data": {
             "type": "object",
             "additionalProperties": {}
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "ApiResponseMapStringUUID": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "ApiResponseMeView": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MeView"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "ApiResponseMessage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Message"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "ApiResponseProfileView": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ProfileView"
           },
           "meta": {
             "$ref": "#/components/schemas/Meta"
@@ -175,6 +1451,137 @@
           }
         }
       },
+      "ApiResponseUserSummary": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/UserSummary"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "ApiResponseValidationResult": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ValidationResult"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "ApiResponseVersionView": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/VersionView"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "CatalogueDetail": {
+        "type": "object",
+        "properties": {
+          "config": {},
+          "contentHash": {
+            "type": "string"
+          },
+          "descriptionEn": {
+            "type": "string"
+          },
+          "descriptionHi": {
+            "type": "string"
+          },
+          "documentRequirements": {},
+          "item": {
+            "$ref": "#/components/schemas/CatalogueItem"
+          },
+          "otherYears": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogueItem"
+            }
+          },
+          "ownerDepartment": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rules": {},
+          "sourceChecksum": {
+            "type": "string"
+          },
+          "sourceRef": {
+            "type": "string"
+          },
+          "sourceUri": {
+            "type": "string"
+          },
+          "workflowStages": {}
+        }
+      },
+      "CatalogueItem": {
+        "type": "object",
+        "properties": {
+          "academicYear": {
+            "type": "string"
+          },
+          "administeredBy": {
+            "type": "string"
+          },
+          "availability": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "closesOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "demo": {
+            "type": "boolean"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameHi": {
+            "type": "string"
+          },
+          "opensOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "schemeCode": {
+            "type": "string"
+          },
+          "summaryEn": {
+            "type": "string"
+          },
+          "summaryHi": {
+            "type": "string"
+          },
+          "unverifiedRules": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "versionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionNo": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "ComponentStatus": {
         "type": "object",
         "properties": {
@@ -183,6 +1590,289 @@
             "format": "int64"
           },
           "status": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateSchemeRequest": {
+        "type": "object",
+        "properties": {
+          "administeredBy": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "STATE|MINISTRY"
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "SCHOLARSHIP|FELLOWSHIP"
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Z0-9][A-Z0-9_-]{1,39}$"
+          },
+          "descriptionEn": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 0
+          },
+          "descriptionHi": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 0
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "nameHi": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "ownerDepartment": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "administeredBy",
+          "category",
+          "code",
+          "descriptionEn",
+          "descriptionHi",
+          "nameEn",
+          "nameHi",
+          "ownerDepartment"
+        ]
+      },
+      "CreateUserRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "minLength": 0
+          },
+          "locale": {
+            "type": "string",
+            "pattern": "en|hi"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GrantRequest"
+            },
+            "maxItems": 10,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "email",
+          "roles"
+        ]
+      },
+      "CreateVersionRequest": {
+        "type": "object",
+        "properties": {
+          "academicYear": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^20\\d{2}-\\d{2}$"
+          },
+          "copyFromVersionId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "academicYear"
+        ]
+      },
+      "DistrictRef": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "demo": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "stateId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "EmailRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "GrantRequest": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "APPLICANT",
+              "INSTITUTION_VERIFIER",
+              "DISTRICT_OFFICER",
+              "STATE_OFFICER",
+              "MINISTRY_SCRUTINY_OFFICER",
+              "SELECTION_COMMITTEE_MEMBER",
+              "APPROVING_AUTHORITY",
+              "SCHEME_ADMIN",
+              "FELLOWSHIP_ADMIN",
+              "GRIEVANCE_OFFICER",
+              "AUDITOR",
+              "SYSTEM_ADMIN"
+            ]
+          },
+          "scopeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scopeType": {
+            "type": "string",
+            "enum": [
+              "GLOBAL",
+              "STATE",
+              "DISTRICT",
+              "INSTITUTION",
+              "SCHEME"
+            ]
+          }
+        },
+        "required": [
+          "role",
+          "scopeType"
+        ]
+      },
+      "GrantView": {
+        "type": "object",
+        "properties": {
+          "grantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "APPLICANT",
+              "INSTITUTION_VERIFIER",
+              "DISTRICT_OFFICER",
+              "STATE_OFFICER",
+              "MINISTRY_SCRUTINY_OFFICER",
+              "SELECTION_COMMITTEE_MEMBER",
+              "APPROVING_AUTHORITY",
+              "SCHEME_ADMIN",
+              "FELLOWSHIP_ADMIN",
+              "GRIEVANCE_OFFICER",
+              "AUDITOR",
+              "SYSTEM_ADMIN"
+            ]
+          },
+          "scopeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scopeName": {
+            "type": "string"
+          },
+          "scopeType": {
+            "type": "string",
+            "enum": [
+              "GLOBAL",
+              "STATE",
+              "DISTRICT",
+              "INSTITUTION",
+              "SCHEME"
+            ]
+          }
+        }
+      },
+      "HistoryEntry": {
+        "type": "object",
+        "properties": {
+          "changedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "changedBySelf": {
+            "type": "boolean"
+          },
+          "changedFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rowVersion": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "InstitutionRef": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "demo": {
+            "type": "boolean"
+          },
+          "districtId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "empanelled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "stateId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "Issue": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "path": {
             "type": "string"
           }
         }
@@ -217,11 +1907,374 @@
           "status"
         ]
       },
+      "LocaleUpdate": {
+        "type": "object",
+        "properties": {
+          "preferredLocale": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "en|hi"
+          }
+        },
+        "required": [
+          "preferredLocale"
+        ]
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "minLength": 0
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "MeView": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "preferredLocale": {
+            "type": "string"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GrantView"
+            }
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
       "Meta": {
         "type": "object",
         "properties": {
           "traceId": {
             "type": "string"
+          }
+        }
+      },
+      "ProfileUpdate": {
+        "type": "object",
+        "properties": {
+          "aadhaarSeededDeclared": {
+            "type": "boolean"
+          },
+          "addressLine": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 0
+          },
+          "annualFamilyIncomeRupees": {
+            "type": "integer",
+            "format": "int64",
+            "maximum": 10000000000,
+            "minimum": 0
+          },
+          "bankAccountLast4": {
+            "type": "string",
+            "pattern": "^[0-9]{4}$"
+          },
+          "bankHolderIsApplicant": {
+            "type": "boolean"
+          },
+          "bankIfsc": {
+            "type": "string",
+            "pattern": "^[A-Z]{4}0[A-Z0-9]{6}$"
+          },
+          "courseLevel": {
+            "type": "string",
+            "pattern": "CLASS_XI_XII|ITI_VOCATIONAL|DIPLOMA|UG|PG|MPHIL|PHD"
+          },
+          "courseName": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "currentYearOfStudy": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 7,
+            "minimum": 1
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date"
+          },
+          "districtId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0,
+            "pattern": "^[\\p{L} .'\\-]*$"
+          },
+          "gender": {
+            "type": "string",
+            "pattern": "FEMALE|MALE|TRANSGENDER|PREFER_NOT_TO_SAY"
+          },
+          "hasDisability": {
+            "type": "boolean"
+          },
+          "institutionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isPvtg": {
+            "type": "boolean"
+          },
+          "lastExamPercentage": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0
+          },
+          "mobile": {
+            "type": "string",
+            "pattern": "^[6-9][0-9]{9}$"
+          },
+          "pinCode": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{5}$"
+          },
+          "rowVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "stCommunity": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          },
+          "stateId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "rowVersion"
+        ]
+      },
+      "ProfileView": {
+        "type": "object",
+        "properties": {
+          "aadhaarSeededDeclared": {
+            "type": "boolean"
+          },
+          "addressLine": {
+            "type": "string"
+          },
+          "annualFamilyIncomeRupees": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "bankAccountMasked": {
+            "type": "string"
+          },
+          "bankHolderIsApplicant": {
+            "type": "boolean"
+          },
+          "bankIfsc": {
+            "type": "string"
+          },
+          "completenessPercent": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "courseLevel": {
+            "type": "string"
+          },
+          "courseName": {
+            "type": "string"
+          },
+          "currentYearOfStudy": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date"
+          },
+          "demo": {
+            "type": "boolean"
+          },
+          "districtId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "districtName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "gender": {
+            "type": "string"
+          },
+          "hasDisability": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "institutionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "institutionName": {
+            "type": "string"
+          },
+          "isPvtg": {
+            "type": "boolean"
+          },
+          "lastExamPercentage": {
+            "type": "number"
+          },
+          "missingFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mobile": {
+            "type": "string"
+          },
+          "pinCode": {
+            "type": "string"
+          },
+          "rowVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "stCommunity": {
+            "type": "string"
+          },
+          "stateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stateName": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "minLength": 0
+          },
+          "locale": {
+            "type": "string",
+            "pattern": "en|hi"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "ResetConfirmRequest": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\d{6}"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "minLength": 0
+          },
+          "newPassword": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "code",
+          "email",
+          "newPassword"
+        ]
+      },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "actedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "action": {
+            "type": "string"
+          },
+          "actorEmail": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      },
+      "ReviewRequest": {
+        "type": "object",
+        "properties": {
+          "acknowledgeUnverifiedRules": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
           }
         }
       },
@@ -245,6 +2298,57 @@
           },
           "result": {},
           "status": {
+            "type": "string"
+          }
+        }
+      },
+      "SchemeSummary": {
+        "type": "object",
+        "properties": {
+          "administeredBy": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "demo": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameHi": {
+            "type": "string"
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VersionSummary"
+            }
+          }
+        }
+      },
+      "StateRef": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "demo": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
             "type": "string"
           }
         }
@@ -277,6 +2381,260 @@
           "version": {
             "type": "string"
           }
+        }
+      },
+      "UpdateVersionRequest": {
+        "type": "object",
+        "properties": {
+          "closesOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "config": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "documentRequirements": {
+            "type": "array",
+            "items": {}
+          },
+          "formSchema": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "opensOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "rowVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "rules": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "sourceChecksum": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 0
+          },
+          "sourceRef": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 0
+          },
+          "sourceUri": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          },
+          "workflowStages": {
+            "type": "array",
+            "items": {}
+          }
+        },
+        "required": [
+          "config",
+          "documentRequirements",
+          "formSchema",
+          "rowVersion",
+          "rules",
+          "workflowStages"
+        ]
+      },
+      "UserSummary": {
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "demo": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locked": {
+            "type": "boolean"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GrantView"
+            }
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "ValidationResult": {
+        "type": "object",
+        "properties": {
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            }
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        }
+      },
+      "VerifyEmailRequest": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\d{6}"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "code",
+          "email"
+        ]
+      },
+      "VersionSummary": {
+        "type": "object",
+        "properties": {
+          "academicYear": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string"
+          },
+          "versionNo": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "VersionView": {
+        "type": "object",
+        "properties": {
+          "academicYear": {
+            "type": "string"
+          },
+          "approvedByEmail": {
+            "type": "string"
+          },
+          "closesOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "config": {},
+          "contentHash": {
+            "type": "string"
+          },
+          "createdByEmail": {
+            "type": "string"
+          },
+          "demo": {
+            "type": "boolean"
+          },
+          "documentRequirements": {},
+          "formSchema": {},
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "opensOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "readiness": {
+            "$ref": "#/components/schemas/ValidationResult"
+          },
+          "retiredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Review"
+            }
+          },
+          "rowVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "rules": {},
+          "rulesHash": {
+            "type": "string"
+          },
+          "schemeCode": {
+            "type": "string"
+          },
+          "schemeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "schemeNameEn": {
+            "type": "string"
+          },
+          "schemeNameHi": {
+            "type": "string"
+          },
+          "sourceChecksum": {
+            "type": "string"
+          },
+          "sourceRef": {
+            "type": "string"
+          },
+          "sourceUri": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "submittedByEmail": {
+            "type": "string"
+          },
+          "unverifiedParams": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unverifiedRules": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "versionNo": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "workflowStages": {}
         }
       }
     }

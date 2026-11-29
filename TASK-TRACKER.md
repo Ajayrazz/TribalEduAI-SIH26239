@@ -41,18 +41,24 @@ Legend: ☐ todo · ◐ in progress · ☑ done · ⏸ blocked (see DECISIONS) �
 - ☐ A12 Deployment design → ☑ docs/deployment (validated, not provisioned); hosting/cost review pending
 - ☐ A11 Update MENTOR-PROGRESS-REPORT + WEEKLY-PROGRESS-LOG every week
 
-## Phase 2 — Auth, RBAC, profiles (FR-AUTH-01..04, FR-PROF-01)
-- ☐ Register/login/logout/verify/reset · email OTP (CAP-09) · Argon2id · Redis sessions · CSRF · rate limits · diagnostics endpoint off outside local (TD-01)
-- ☐ Roles, permissions, scoped user_roles · policy service · 404-on-deny · denial audit
-- ☐ States/districts/institutions reference data
-- ☐ Applicant profile (encrypted sensitive fields, history, completion %)
-- ☐ Admin user management · login activity · IDOR test suite
-- ☐ (P1) TOTP MFA for privileged roles
+## Phase 2 — Auth, RBAC, profiles (FR-AUTH-01..05, FR-PROF-01) — ☑ implemented and tested 2026-11-29 (PR pending review)
+- ☑ Register / verify email (OTP) / login / logout / password reset · Argon2id · Redis-indexed sessions · CSRF · rate limits · lockout · diagnostics off by default (TD-01)
+- ☑ 12 roles, scoped grants, separation of duties, admin-created officers, session revocation, ACCESS_DENIED audit
+- ☑ States / districts / institutions reference data (+ DEMO seed)
+- ☑ Applicant profile (encrypted DOB, IFSC + last 4, Aadhaar declaration, completeness, history, optimistic locking)
+- ☑ Admin user management UI · login activity in audit log · IDOR-safe `/me` design + tests
+- ☑ SMS provider interface + DEMO stub (no real delivery)
+- ☐ (P1) TOTP MFA for privileged roles · CSP header (TD-06) · localise field-format messages (TD-08)
 
-## Phase 3 — Scheme management (FR-SCH-01/02)
-- ☐ Scheme + version lifecycle DRAFT→IN_REVIEW→PUBLISHED→RETIRED, dual approval, immutability trigger
-- ☐ Form schema builder · document requirements · workflow stages config · source URI + checksum
-- ☐ Public catalogue (search, filters, open/closed/upcoming), scheme detail with source/version
+## Phase 3 — Scheme management (FR-SCH-01/02/03) — ☑ implemented and tested 2026-11-29 (PR pending review)
+- ☑ Scheme + version lifecycle DRAFT→IN_REVIEW→PUBLISHED→RETIRED, dual approval (author ≠ submitter ≠ approver), immutability trigger, one published version per year
+- ☑ Configuration sections with server validation: form schema · document requirements · workflow stages (canReject) · rule DSL v1.0 with source + verification on every rule · source URI + SHA-256
+- ☑ Public catalogue (search, year/type/availability filters, OPEN/UPCOMING/CLOSED in IST), scheme detail with sources, verification badges, stages, checksum and content hash
+- ☑ Admin UI: scheme list/create, new version (blank or copy), JSON section editor, readiness check, submit, approve with acknowledgement, return with notes, retire, review trail
+- ☑ Post-Matric (ST) DEMO configuration transcribed from SRC-001 and seeded **IN_REVIEW only** (D-054)
+- ☐ **Team task:** second person checks PMS-ST against the PDF and approves it as scheme.admin2 (or returns it with notes)
+- ☐ NFST configuration (C-11: after the Post-Matric workflow, M2) · Top Class Institute list for PMS-R07 (SOURCE-REGISTER "not yet collected")
+- ☐ (P2) Structured form/rule builder UI instead of JSON sections (TD-10)
 
 ## Phase 4 — Applications (FR-APP-01..03, FR-DOC-01/02)
 - ☐ Dynamic form renderer · autosave draft · field validation (server = authority)

@@ -1,6 +1,6 @@
 # ER diagram — planned model (DESIGN, not yet migrated)
 
-> **Status: PLANNED.** These tables follow docs/DATABASE-DESIGN.md and the report R§4.3. Only `audit_events`, `jobs` and `processed_messages` exist today
+> **Status: PLANNED.** These tables follow docs/DATABASE-DESIGN.md and the report R§4.3. Implemented so far (Phases 1–2): audit_events, jobs, processed_messages, states, districts, institutions, users, roles, user_roles, email_otps, applicant_profiles, applicant_profile_history
 > (see the generated [er-current.md](er-current.md)). Each table moves to the generated diagram when its Flyway migration is merged.
 > Key columns only. Full columns are listed in R§4.3 and are reviewed in each phase's migration PR.
 

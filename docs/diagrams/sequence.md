@@ -26,7 +26,7 @@ sequenceDiagram
     Note over API,AI: AI output is stored as evidence only. No code path changes application or decision state.
 ```
 
-## 2. Email OTP verification — DESIGN (approved approach; Phase 2)
+## 2. Email OTP verification — IMPLEMENTED (Phase 2; tests TC-AUTH-01…04, E2E-08)
 ```mermaid
 sequenceDiagram
     autonumber
@@ -51,7 +51,7 @@ sequenceDiagram
         API-->>U: 400 generic error (no account enumeration)
     end
 ```
-Expiry, attempt and resend limits are configuration values, finalised in the Phase 2 PR.
+Implemented values (D-039): TTL 10 min, 5 attempts, 60 s resend cooldown, 5 codes per hour, single use, HMAC-SHA256 storage.
 
 ## 3. Application verification with a deficiency — DESIGN (M2)
 ```mermaid

@@ -4,8 +4,8 @@ Source: R§8. A baseline, not a legal opinion or a certification.
 ## Threat model (R§8.2) with mitigation status
 | Threat | Mitigation | Status |
 |---|---|---|
-| Account takeover | MFA for privileged roles, rate limits, secure recovery | ⏳ Phase 2 |
-| Broken object authorisation | scope-aware policy checks + IDOR test suite | ⏳ Phase 2 (default-deny ✅) |
+| Account takeover | Argon2id, lockout, rate limits, OTP recovery revoking sessions; MFA for privileged roles | ✅ (MFA ⏳ P1) |
+| Broken object authorisation | `/me`-only applicant APIs; scoped roles; JurisdictionPolicy; IDOR tests | ✅ for Phase 2 resources |
 | Malicious upload | quarantine, magic bytes, ClamAV, limits, isolated workers | ⏳ Phase 4 (ClamAV ready) |
 | Prompt injection | documents treated as data; no tool authority; output validation | 🟡 prompt policy; Phase 9 tests |
 | SSRF via callbacks | AI service only calls the configured API callback URL | ✅ |
@@ -14,6 +14,11 @@ Source: R§8. A baseline, not a legal opinion or a certification.
 | Audit tampering | hash chain + DB triggers blocking UPDATE, DELETE, TRUNCATE | ✅ |
 | Supply chain | pinned deps (lockfiles, pip-compile), Dependabot, gitleaks, image pins | 🟡 SBOM and image scan in Phase 11 |
 | Ransomware / data loss | encrypted backups, restore drills | ⏳ Phase 11 |
+
+## Implemented in Phase 2
+Session cookie `TEA_SESSION` HttpOnly + SameSite=Lax (+ Secure in prod) set explicitly (D-037) · sessions revocable per user (D-038) · OTPs HMAC-hashed (D-039) ·
+no user enumeration (D-040) · Redis rate limits with hashed keys (D-041) · separation of duties (D-043) · DOB AES-256-GCM with row-bound AAD; bank last 4 only; no Aadhaar (D-046, C-10) ·
+keys `PII_ENCRYPTION_KEY`/`HMAC_KEY` generated per install and refused if left at the dev default in production · audit of all auth and admin events and of denied access.
 
 ## Identity and access (R§8.3)
 Spring Security with Argon2id hashing; server-side sessions in Redis (D-014); MFA for privileged roles; RBAC plus scope (institution,

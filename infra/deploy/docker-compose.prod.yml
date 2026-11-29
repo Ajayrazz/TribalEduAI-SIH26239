@@ -33,6 +33,12 @@ services:
     environment:
       APP_ENV: production
       DIAGNOSTICS_ENABLED: "false"
+      # Behind Caddy HTTPS: the session cookie must be Secure.
+      SESSION_COOKIE_SECURE: "true"
+      WEB_BASE_URL: https://${DOMAIN}
+      # Defence in depth (Caddy also blocks these paths): no API docs in production.
+      SPRINGDOC_API_DOCS_ENABLED: "false"
+      SPRINGDOC_SWAGGER_UI_ENABLED: "false"
     <<: *logging
   ai-service:
     ports: !reset []

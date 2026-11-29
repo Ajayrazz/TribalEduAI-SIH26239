@@ -61,15 +61,15 @@ A1 demo data is synthetic · A2 one synthetic State for PMS fee values · A3 ema
 ## 3. Functional requirements
 | ID | Requirement | Source | Pri | Status |
 |---|---|---|---|---|
-| FR-AUTH-01 | Email registration; secure login (Argon2id); email OTP verification (hashed OTP, expiry, resend limit, single use, rate limit) | R FR-AUTH-01; team decision | P0 | 📐 (blocked: Conflicts) |
-| FR-AUTH-02 | RBAC plus scope (institution/district/State/scheme/assignment); 404 on deny; denials audited | R FR-AUTH-02 | P0 | 🟡 default-deny baseline ✅ |
+| FR-AUTH-01 | Email registration; secure login (Argon2id); email OTP verification (hashed OTP, expiry, resend limit, single use, rate limit) | R FR-AUTH-01; team decision | P0 | ✅ (Phase 2) |
+| FR-AUTH-02 | RBAC plus scope (institution/district/State/scheme/assignment); 404 on deny; denials audited | R FR-AUTH-02 | P0 | ✅ roles + scope + SoD + audit; per-object checks on applications arrive with Phase 4/7 |
 | FR-AUTH-03 | TOTP MFA for privileged roles | R | P1 | 📐 |
-| FR-AUTH-04 | Server-side sessions; logout and disable revoke sessions | R | P0 | 🟡 Redis session store ready |
-| FR-AUTH-05 | SMS OTP through a provider-independent interface; DEMO stub only | team decision | P2 | 📐 |
-| FR-PROF-01 | Profile with completeness; changes versioned; sensitive fields encrypted and masked | R | P0 | 📐 |
-| FR-SCH-01 | Catalogue of published scheme versions with year, dates, source and eligibility summary | R | P0 | 📐 |
-| FR-SCH-02 | Version lifecycle with dual approval; immutable once published; source citation per rule | R, D-028 | P0 | 📐 |
-| FR-SCH-03 | Configurable scrutiny stages per scheme (PMS: institute → district → state; NFST: university → ministry) | SRC-001 §5, SRC-002 §3.4 | P0 | 📐 (Conflict 5) |
+| FR-AUTH-04 | Server-side sessions; logout and disable revoke sessions | R | P0 | ✅ |
+| FR-AUTH-05 | SMS OTP through a provider-independent interface; DEMO stub only | team decision | P2 | 🟡 interface + DEMO stub |
+| FR-PROF-01 | Profile with completeness; changes versioned; sensitive fields encrypted and masked | R | P0 | ✅ |
+| FR-SCH-01 | Catalogue of published scheme versions with year, dates, source and eligibility summary | R | P0 | ✅ (Phase 3) |
+| FR-SCH-02 | Version lifecycle with dual approval; immutable once published; source citation per rule | R, D-028 | P0 | ✅ (Phase 3; D-049…D-052) |
+| FR-SCH-03 | Configurable scrutiny stages per scheme (PMS: institute → district → state; NFST: university → ministry) | SRC-001 §5, SRC-002 §3.4 | P0 | 🟡 stages configured and validated per version (D-053); routing applications through them arrives with Phase 7 |
 | FR-APP-01..03 | Drafts, validation, idempotent submission, reference number, receipt, snapshot pinned to the scheme version | R | P0 | 📐 |
 | FR-DOC-01..02 | Allowed types and limits, magic-byte check, quarantine, malware scan, versioning | R | P0 | 🟡 private storage ✅ |
 | FR-AI-01 | OCR + classification + extraction with confidence, evidence box and model version | R §5 | P0 | 🟡 contract and async path ✅ |

@@ -1,0 +1,114 @@
+{
+  "scheme": {
+    "code": "PMS-ST",
+    "nameEn": "Post-Matric Scholarship for Scheduled Tribe Students (DEMO)",
+    "nameHi": "अनुसूचित जनजाति विद्यार्थियों के लिए पोस्ट-मैट्रिक छात्रवृत्ति (डेमो)",
+    "descriptionEn": "Centrally Sponsored Scheme of the Ministry of Tribal Affairs, implemented by States/UTs, for eligible ST students from Class XI to post-graduation in India. DEMO configuration transcribed from the official guideline (SRC-001); it has not been verified by the policy owner.",
+    "descriptionHi": "जनजातीय कार्य मंत्रालय की केंद्र प्रायोजित योजना, जिसे राज्य/केंद्र शासित प्रदेश लागू करते हैं, कक्षा XI से स्नातकोत्तर तक भारत में पढ़ने वाले पात्र अनुसूचित जनजाति विद्यार्थियों के लिए। आधिकारिक दिशानिर्देश (SRC-001) से लिया गया डेमो कॉन्फ़िगरेशन; नीति स्वामी द्वारा सत्यापित नहीं।",
+    "category": "SCHOLARSHIP",
+    "administeredBy": "STATE",
+    "ownerDepartment": "Ministry of Tribal Affairs (implemented by State/UT governments)"
+  },
+  "version": {
+    "academicYear": "2026-27",
+    "opensOn": "2026-11-01",
+    "closesOn": "2027-03-31",
+    "sourceRef": "SRC-001",
+    "sourceUri": "https://tribal.nic.in/downloads/guidelines/post-matric/Post-matric-guidelines-15032023.pdf",
+    "sourceChecksum": "0a198cda53699cce97f72c59608f63a5d282cee33e591ebb57b4d04b6efedc83",
+    "config": {
+      "summary_en": "Scholarship for ST students in Class XI to post-graduation: compulsory non-refundable fees plus a monthly stipend, paid by the student's domicile State. DEMO dates: real application windows are set by each State (the guideline suggests 1 April–30 September, §8).",
+      "summary_hi": "कक्षा XI से स्नातकोत्तर तक के अनुसूचित जनजाति विद्यार्थियों के लिए छात्रवृत्ति: अनिवार्य गैर-वापसी योग्य शुल्क और मासिक भत्ता, विद्यार्थी के अधिवास राज्य द्वारा। डेमो तिथियाँ: वास्तविक आवेदन अवधि हर राज्य तय करता है (दिशानिर्देश 1 अप्रैल–30 सितंबर सुझाता है, §8)।",
+      "notes_en": "Aadhaar: the guideline lists the Aadhaar number and an Aadhaar-seeded bank account (§3.2(d), §6(a)). This prototype does not collect Aadhaar numbers; these checks happen through the authorised government channel (team decision C-10).",
+      "notes_hi": "आधार: दिशानिर्देश में आधार संख्या और आधार से जुड़ा बैंक खाता शामिल है (§3.2(d), §6(a))। यह प्रोटोटाइप आधार संख्या एकत्र नहीं करता; ये जाँच अधिकृत सरकारी माध्यम से होती हैं (टीम निर्णय C-10)।",
+      "benefits": [
+        {"label_en": "Fees", "label_hi": "शुल्क", "value_en": "Compulsory non-refundable fees as fixed by the State Fee Fixation Committee; Government of India support capped for private institutes at ₹2.5 lakh/yr (engineering), ₹6 lakh/yr (MBBS/MS/MD), ₹1 lakh/yr (other courses).", "value_hi": "राज्य शुल्क निर्धारण समिति द्वारा तय अनिवार्य गैर-वापसी योग्य शुल्क; निजी संस्थानों के लिए भारत सरकार की सहायता की सीमा ₹2.5 लाख/वर्ष (इंजीनियरिंग), ₹6 लाख/वर्ष (MBBS/MS/MD), ₹1 लाख/वर्ष (अन्य पाठ्यक्रम)।", "verification": "VERIFIED_FROM_SOURCE", "source": {"ref": "SRC-001", "section": "3.4.1 Note 1", "page": "6"}},
+        {"label_en": "Monthly stipend, Group I (professional degrees)", "label_hi": "मासिक भत्ता, समूह I (व्यावसायिक डिग्री)", "value_en": "₹1,200 hosteller / ₹550 day scholar", "value_hi": "₹1,200 छात्रावासी / ₹550 दिवा विद्यार्थी", "verification": "VERIFIED_FROM_SOURCE", "source": {"ref": "SRC-001", "section": "3.4.2 Table 2", "page": "7"}},
+        {"label_en": "Monthly stipend, Group II (BA/BSc/BCom, MA/MSc/MCom)", "label_hi": "मासिक भत्ता, समूह II (BA/BSc/BCom, MA/MSc/MCom)", "value_en": "₹820 hosteller / ₹530 day scholar", "value_hi": "₹820 छात्रावासी / ₹530 दिवा विद्यार्थी", "verification": "VERIFIED_FROM_SOURCE", "source": {"ref": "SRC-001", "section": "3.4.2 Table 2", "page": "7"}},
+        {"label_en": "Monthly stipend, Group III (ITI, polytechnic diploma)", "label_hi": "मासिक भत्ता, समूह III (आईटीआई, पॉलिटेक्निक डिप्लोमा)", "value_en": "₹570 hosteller / ₹300 day scholar", "value_hi": "₹570 छात्रावासी / ₹300 दिवा विद्यार्थी", "verification": "VERIFIED_FROM_SOURCE", "source": {"ref": "SRC-001", "section": "3.4.2 Table 2", "page": "7"}},
+        {"label_en": "Monthly stipend, Group IV (Class XI–XII)", "label_hi": "मासिक भत्ता, समूह IV (कक्षा XI–XII)", "value_en": "₹380 hosteller / ₹230 day scholar", "value_hi": "₹380 छात्रावासी / ₹230 दिवा विद्यार्थी", "verification": "VERIFIED_FROM_SOURCE", "source": {"ref": "SRC-001", "section": "3.4.2 Table 2", "page": "7"}},
+        {"label_en": "Additional disability allowance", "label_hi": "अतिरिक्त दिव्यांगता भत्ता", "value_en": "₹800/month hosteller, ₹600/month day scholar (also leprosy-cured, sickle-cell anaemia, thalassaemia)", "value_hi": "₹800/माह छात्रावासी, ₹600/माह दिवा विद्यार्थी (कुष्ठ रोग से ठीक हुए, सिकल-सेल एनीमिया, थैलेसीमिया भी)", "verification": "VERIFIED_FROM_SOURCE", "source": {"ref": "SRC-001", "section": "3.4.2 Note 4", "page": "8"}},
+        {"label_en": "Stipend period", "label_hi": "भत्ते की अवधि", "value_en": "From 1 April or month of admission (whichever is later), up to 10 months a year", "value_hi": "1 अप्रैल या प्रवेश के महीने से (जो बाद में हो), वर्ष में अधिकतम 10 महीने", "verification": "VERIFIED_FROM_SOURCE", "source": {"ref": "SRC-001", "section": "7 (v)", "page": "13"}}
+      ],
+      "links": [
+        {"label_en": "Official guideline (Ministry of Tribal Affairs)", "label_hi": "आधिकारिक दिशानिर्देश (जनजातीय कार्य मंत्रालय)", "url": "https://tribal.nic.in/downloads/guidelines/post-matric/Post-matric-guidelines-15032023.pdf"},
+        {"label_en": "National Scholarship Portal", "label_hi": "राष्ट्रीय छात्रवृत्ति पोर्टल", "url": "https://scholarships.gov.in/"}
+      ]
+    },
+    "workflowStages": [
+      {"code": "INSTITUTE", "role": "INSTITUTION_VERIFIER", "canReject": true, "name_en": "Institute verification (Institute Nodal Officer)", "name_hi": "संस्थान सत्यापन (संस्थान नोडल अधिकारी)", "source": {"ref": "SRC-001", "section": "5.1(c)-(d)", "page": "11"}},
+      {"code": "DISTRICT", "role": "DISTRICT_OFFICER", "canReject": true, "name_en": "District verification (District Nodal Officer)", "name_hi": "ज़िला सत्यापन (ज़िला नोडल अधिकारी)", "source": {"ref": "SRC-001", "section": "5.2", "page": "11"}},
+      {"code": "STATE", "role": "STATE_OFFICER", "canReject": true, "name_en": "State verification (State Nodal Officer)", "name_hi": "राज्य सत्यापन (राज्य नोडल अधिकारी)", "source": {"ref": "SRC-001", "section": "5.2", "page": "11"}}
+    ],
+    "documentRequirements": [
+      {"code": "ST_CERTIFICATE", "name_en": "ST certificate issued by the State/UT competent authority", "name_hi": "राज्य/केंद्र शासित प्रदेश के सक्षम प्राधिकारी द्वारा जारी अनुसूचित जनजाति प्रमाणपत्र", "requirement": "REQUIRED", "acceptedTypes": ["application/pdf", "image/jpeg", "image/png"], "maxSizeMb": 5, "source": {"ref": "SRC-001", "section": "6(e)", "page": "12"}},
+      {"code": "DOMICILE_CERTIFICATE", "name_en": "Domicile certificate", "name_hi": "अधिवास प्रमाणपत्र", "requirement": "REQUIRED", "acceptedTypes": ["application/pdf", "image/jpeg", "image/png"], "maxSizeMb": 5, "source": {"ref": "SRC-001", "section": "6(b)", "page": "12"}},
+      {"code": "INCOME_CERTIFICATE", "name_en": "Family income certificate from the notified competent authority (self-declarations not accepted)", "name_hi": "अधिसूचित सक्षम प्राधिकारी से पारिवारिक आय प्रमाणपत्र (स्व-घोषणा मान्य नहीं)", "requirement": "REQUIRED", "acceptedTypes": ["application/pdf", "image/jpeg", "image/png"], "maxSizeMb": 5, "source": {"ref": "SRC-001", "section": "6(f), Note 1", "page": "12"}},
+      {"code": "EXAM_CERTIFICATES", "name_en": "Certificates/diplomas/degrees of all examinations passed", "name_hi": "उत्तीर्ण सभी परीक्षाओं के प्रमाणपत्र/डिप्लोमा/डिग्री", "requirement": "REQUIRED", "acceptedTypes": ["application/pdf", "image/jpeg", "image/png"], "maxSizeMb": 10, "source": {"ref": "SRC-001", "section": "6(c)", "page": "12"}},
+      {"code": "LAST_EXAM_MARKSHEET", "name_en": "Marksheet of the last qualifying examination (percentage or equivalent)", "name_hi": "पिछली अर्हक परीक्षा की अंकतालिका (प्रतिशत या समकक्ष)", "requirement": "REQUIRED", "acceptedTypes": ["application/pdf", "image/jpeg", "image/png"], "maxSizeMb": 5, "source": {"ref": "SRC-001", "section": "6(d)", "page": "12"}},
+      {"code": "DISABILITY_CERTIFICATE", "name_en": "Disability certificate", "name_hi": "दिव्यांगता प्रमाणपत्र", "requirement": "CONDITIONAL", "condition_en": "Only if claiming the additional disability allowance", "condition_hi": "केवल अतिरिक्त दिव्यांगता भत्ता माँगने पर", "acceptedTypes": ["application/pdf", "image/jpeg", "image/png"], "maxSizeMb": 5, "source": {"ref": "SRC-001", "section": "6(g); 3.4.2 Note 4", "page": "12"}},
+      {"code": "PHOTOGRAPH", "name_en": "Passport-size photograph", "name_hi": "पासपोर्ट आकार का फ़ोटो", "requirement": "REQUIRED", "acceptedTypes": ["image/jpeg", "image/png"], "maxSizeMb": 1, "source": {"ref": "SRC-001", "section": "6(h)", "page": "12"}}
+    ],
+    "formSchema": {
+      "sections": [
+        {"id": "course", "title_en": "Course for which you are applying", "title_hi": "जिस पाठ्यक्रम के लिए आप आवेदन कर रहे हैं", "fields": [
+          {"key": "institutionId", "type": "TEXT", "label_en": "Institution", "label_hi": "संस्थान", "required": true, "profileField": "institutionId"},
+          {"key": "courseName", "type": "TEXT", "label_en": "Course name", "label_hi": "पाठ्यक्रम का नाम", "required": true, "profileField": "courseName"},
+          {"key": "courseGroup", "type": "SELECT", "label_en": "Course group (guideline Table 1)", "label_hi": "पाठ्यक्रम समूह (दिशानिर्देश तालिका 1)", "required": true, "fact": "course.group", "options": [
+            {"value": "GROUP_I", "label_en": "Group I: professional degree/PG/PG Diploma/MPhil/PhD", "label_hi": "समूह I: व्यावसायिक डिग्री/स्नातकोत्तर/पीजी डिप्लोमा/एम.फिल/पीएच.डी"},
+            {"value": "GROUP_II", "label_en": "Group II: BA/BSc/BCom, MA/MSc/MCom", "label_hi": "समूह II: BA/BSc/BCom, MA/MSc/MCom"},
+            {"value": "GROUP_III", "label_en": "Group III: vocational, ITI, 3-year polytechnic diploma", "label_hi": "समूह III: व्यावसायिक, आईटीआई, 3-वर्षीय पॉलिटेक्निक डिप्लोमा"},
+            {"value": "GROUP_IV", "label_en": "Group IV: Class XI–XII and other post-matric non-degree", "label_hi": "समूह IV: कक्षा XI–XII और अन्य पोस्ट-मैट्रिक गैर-डिग्री"}]},
+          {"key": "residence", "type": "SELECT", "label_en": "Hosteller or day scholar", "label_hi": "छात्रावासी या दिवा विद्यार्थी", "required": true, "options": [
+            {"value": "HOSTELLER", "label_en": "Hosteller (incl. approved place of residence)", "label_hi": "छात्रावासी (स्वीकृत आवास सहित)"},
+            {"value": "DAY_SCHOLAR", "label_en": "Day scholar", "label_hi": "दिवा विद्यार्थी"}]},
+          {"key": "courseDurationYears", "type": "NUMBER", "label_en": "Course duration (years)", "label_hi": "पाठ्यक्रम की अवधि (वर्ष)", "required": true, "min": 1, "max": 7},
+          {"key": "applicationType", "type": "SELECT", "label_en": "Fresh or renewal", "label_hi": "नया या नवीनीकरण", "required": true, "options": [
+            {"value": "FRESH", "label_en": "Fresh", "label_hi": "नया"},
+            {"value": "RENEWAL", "label_en": "Renewal", "label_hi": "नवीनीकरण"}]}
+        ]},
+        {"id": "eligibility", "title_en": "Eligibility details", "title_hi": "पात्रता विवरण", "fields": [
+          {"key": "passedMatriculation", "type": "BOOLEAN", "label_en": "I have passed Matriculation (Class X) or a higher examination", "label_hi": "मैंने मैट्रिक (कक्षा X) या उच्च परीक्षा उत्तीर्ण की है", "required": true, "fact": "education.passed_matriculation"},
+          {"key": "annualFamilyIncomeRupees", "type": "NUMBER", "label_en": "Annual family income from all sources (₹)", "label_hi": "सभी स्रोतों से वार्षिक पारिवारिक आय (₹)", "required": true, "min": 0, "profileField": "annualFamilyIncomeRupees", "fact": "household.annual_income_inr"},
+          {"key": "orphanWithGuardian", "type": "BOOLEAN", "label_en": "I am an orphan supported by a guardian", "label_hi": "मैं अभिभावक द्वारा समर्थित अनाथ हूँ", "required": true, "fact": "household.is_orphan_with_guardian"},
+          {"key": "otherScholarshipHeld", "type": "BOOLEAN", "label_en": "I am receiving another scholarship or stipend", "label_hi": "मुझे कोई अन्य छात्रवृत्ति या भत्ता मिल रहा है", "required": true, "fact": "scholarship.other_scholarship_held"},
+          {"key": "differentStreamAfterCompletion", "type": "BOOLEAN", "label_en": "This course is in a different stream after I completed another course (e.g. B.Com after B.A.)", "label_hi": "यह पाठ्यक्रम किसी अन्य पाठ्यक्रम को पूरा करने के बाद अलग धारा में है (जैसे B.A. के बाद B.Com)", "required": true, "fact": "course.is_different_stream_after_completion"},
+          {"key": "claimsDisabilityAllowance", "type": "BOOLEAN", "label_en": "I am claiming the additional disability allowance", "label_hi": "मैं अतिरिक्त दिव्यांगता भत्ता माँग रहा/रही हूँ", "required": true, "profileField": "hasDisability"},
+          {"key": "aadhaarSeededDeclared", "type": "BOOLEAN", "label_en": "I declare that my bank account is in my name and linked with Aadhaar and my mobile number", "label_hi": "मैं घोषणा करता/करती हूँ कि मेरा बैंक खाता मेरे नाम पर है और आधार व मोबाइल नंबर से जुड़ा है", "required": true, "profileField": "aadhaarSeededDeclared", "fact": "bank.aadhaar_seeded_declared"}
+        ]}
+      ]
+    },
+    "rules": {
+      "dslVersion": "1.0",
+      "params": {
+        "income_ceiling_inr": {"value": 250000, "unit": "INR_PER_YEAR", "verification": "VERIFIED_FROM_SOURCE", "source": {"ref": "SRC-001", "section": "3.2(c), 3.3", "page": "3, 5"}},
+        "eligible_institution_categories": {"value": ["GOVERNMENT", "NATIONAL_IMPORTANCE", "UGC_UNIVERSITY_COLLEGE", "DEEMED_UNIVERSITY", "PRIVATE_UNIVERSITY_ACCREDITED", "PRIVATE_PROFESSIONAL", "SCHOOL_XI_XII", "DIPLOMA", "VOCATIONAL_NCVT", "REGULATOR_APPROVED"], "verification": "VERIFIED_FROM_SOURCE", "note_en": "The ten categories of §3.2(f)(i)-(x), mapped one-to-one to TribalEduAI institution categories.", "source": {"ref": "SRC-001", "section": "3.2(f)", "page": "3-4"}},
+        "top_class_institute_codes": {"value": null, "verification": "NEEDS_VERIFICATION", "note_en": "The list of Top Class Institutes (currently 252/265) has not been collected yet; see SOURCE-REGISTER 'Not yet collected'.", "source": {"ref": "SRC-001", "section": "3.2 Note 1", "page": "4"}}
+      },
+      "rules": [
+        {"id": "PMS-R01", "label_en": "Belongs to a Scheduled Tribe notified for the domicile State/UT", "label_hi": "अधिवास राज्य/केंद्र शासित प्रदेश के लिए अधिसूचित अनुसूचित जनजाति से संबंधित", "severity": "MANDATORY", "onUnknown": "NEEDS_REVIEW", "verification": "VERIFIED_FROM_SOURCE", "source": {"ref": "SRC-001", "section": "3.2(a)", "page": "3"},
+         "expression": {"op": "EQ", "left": {"fact": "applicant.st_certificate_verified"}, "right": {"const": true}}},
+        {"id": "PMS-R02", "label_en": "Passed Matriculation, Higher Secondary or a higher examination", "label_hi": "मैट्रिक, उच्चतर माध्यमिक या उच्च परीक्षा उत्तीर्ण", "severity": "MANDATORY", "onUnknown": "NEEDS_REVIEW", "verification": "VERIFIED_FROM_SOURCE", "source": {"ref": "SRC-001", "section": "3.2(b)", "page": "3"},
+         "expression": {"op": "EQ", "left": {"fact": "education.passed_matriculation"}, "right": {"const": true}}},
+        {"id": "PMS-R03", "label_en": "Family income from all sources up to ₹2,50,000 a year (not applicable to an orphan supported by a guardian)", "label_hi": "सभी स्रोतों से पारिवारिक आय ₹2,50,000 प्रति वर्ष तक (अभिभावक द्वारा समर्थित अनाथ पर लागू नहीं)", "severity": "MANDATORY", "onUnknown": "NEEDS_REVIEW", "verification": "VERIFIED_FROM_SOURCE", "source": {"ref": "SRC-001", "section": "3.2(c); 3.3 I-IV", "page": "3, 5"},
+         "expression": {"op": "OR", "args": [
+           {"op": "EQ", "left": {"fact": "household.is_orphan_with_guardian"}, "right": {"const": true}},
+           {"op": "LTE", "left": {"fact": "household.annual_income_inr"}, "right": {"param": "income_ceiling_inr"}}]}},
+        {"id": "PMS-R04", "label_en": "Bank account in the student's name, linked with Aadhaar and mobile number", "label_hi": "विद्यार्थी के नाम पर बैंक खाता, आधार और मोबाइल नंबर से जुड़ा", "severity": "MANDATORY", "onUnknown": "NEEDS_REVIEW", "verification": "VERIFIED_FROM_SOURCE", "note_en": "Declaration only in this prototype (C-10): always routed to officer review through the authorised channel.", "source": {"ref": "SRC-001", "section": "3.2(d); 5(iii)(b)", "page": "3, 10"},
+         "expression": {"op": "EQ", "left": {"fact": "bank.aadhaar_seeded_declared"}, "right": {"const": true}}},
+        {"id": "PMS-R05", "label_en": "Not receiving any other scholarship or stipend (one at a time)", "label_hi": "कोई अन्य छात्रवृत्ति या भत्ता नहीं ले रहे (एक समय में एक)", "severity": "MANDATORY", "onUnknown": "NEEDS_REVIEW", "verification": "VERIFIED_FROM_SOURCE", "source": {"ref": "SRC-001", "section": "3.2(e); 3.2.2", "page": "3-5"},
+         "expression": {"op": "EQ", "left": {"fact": "scholarship.other_scholarship_held"}, "right": {"const": false}}},
+        {"id": "PMS-R06", "label_en": "Recognised course in an eligible category of institution", "label_hi": "पात्र श्रेणी के संस्थान में मान्यता प्राप्त पाठ्यक्रम", "severity": "MANDATORY", "onUnknown": "NEEDS_REVIEW", "verification": "VERIFIED_FROM_SOURCE", "source": {"ref": "SRC-001", "section": "3.2(f)", "page": "3-4"},
+         "expression": {"op": "IN", "left": {"fact": "institution.category"}, "right": {"param": "eligible_institution_categories"}}},
+        {"id": "PMS-R07", "label_en": "Not studying at a Top Class Institute covered by the National Scholarship (Top Class) scheme", "label_hi": "राष्ट्रीय छात्रवृत्ति (टॉप क्लास) योजना के अंतर्गत आने वाले टॉप क्लास संस्थान में अध्ययनरत नहीं", "severity": "MANDATORY", "onUnknown": "NEEDS_REVIEW", "verification": "NEEDS_VERIFICATION", "note_en": "The rule is in the guideline; the institute list is not yet collected, so this rule can only produce NEEDS_REVIEW.", "source": {"ref": "SRC-001", "section": "3.2 Note 1", "page": "4"},
+         "expression": {"op": "NOT_IN", "left": {"fact": "institution.code"}, "right": {"param": "top_class_institute_codes"}}},
+        {"id": "PMS-R08", "label_en": "Government institution, or a non-government institution empanelled by the domicile State", "label_hi": "सरकारी संस्थान, या अधिवास राज्य द्वारा सूचीबद्ध गैर-सरकारी संस्थान", "severity": "MANDATORY", "onUnknown": "NEEDS_REVIEW", "verification": "VERIFIED_FROM_SOURCE", "source": {"ref": "SRC-001", "section": "4(a); 5(iii)(a)", "page": "8, 10"},
+         "expression": {"op": "OR", "args": [
+           {"op": "EQ", "left": {"fact": "institution.is_government"}, "right": {"const": true}},
+           {"op": "EQ", "left": {"fact": "institution.empanelled"}, "right": {"const": true}}]}},
+        {"id": "PMS-R09", "label_en": "Not a course in a different stream after completing another course (officer judgement)", "label_hi": "किसी अन्य पाठ्यक्रम को पूरा करने के बाद अलग धारा का पाठ्यक्रम नहीं (अधिकारी का निर्णय)", "severity": "ADVISORY", "onUnknown": "NEEDS_REVIEW", "verification": "VERIFIED_FROM_SOURCE", "source": {"ref": "SRC-001", "section": "3.2.1", "page": "4"},
+         "expression": {"op": "EQ", "left": {"fact": "course.is_different_stream_after_completion"}, "right": {"const": false}}}
+      ]
+    }
+  }
+}

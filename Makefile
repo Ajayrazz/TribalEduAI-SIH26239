@@ -9,10 +9,9 @@ JAVA_ENV := $(if $(JAVA21),JAVA_HOME=$(JAVA21),)
 help: ## Show available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
 
-env: ## Create .env from .env.example with random local tokens (never overwrites)
-	@test -f .env && echo ".env already exists" || { cp .env.example .env && \
-	  sed -i.bak "s/^AI_SERVICE_TOKEN=.*/AI_SERVICE_TOKEN=$$(openssl rand -hex 24)/; s/^API_INTERNAL_TOKEN=.*/API_INTERNAL_TOKEN=$$(openssl rand -hex 24)/; s/^DATABASE_PASSWORD=.*/DATABASE_PASSWORD=$$(openssl rand -hex 16)/; s/^OBJECT_STORAGE_SECRET_KEY=.*/OBJECT_STORAGE_SECRET_KEY=$$(openssl rand -hex 20)/" .env && \
-	  rm -f .env.bak && echo "Created .env with random local secrets"; }
+env: ## Create .env from .env.example with random local secrets (never overwrites; adds missing keys)
+	@./scripts/make-env.sh
+	@./scripts/make-env.sh --add-missing
 
 up: env ## Build and start the full stack (web :3000, api :8080, ai :8000)
 	$(COMPOSE) up -d --build --wait
@@ -37,7 +36,7 @@ contracts: ## Check running APIs against committed OpenAPI contracts (docs/api)
 	./scripts/check-contracts.sh
 
 e2e: ## Browser E2E + accessibility tests against the running stack (Playwright)
-	cd tests/e2e && npm ci && npx playwright install $${CI:+--with-deps} chromium && npx playwright test
+	set -a && . ./.env && set +a && cd tests/e2e && npm ci && npx playwright install $${CI:+--with-deps} chromium && npx playwright test
 
 er: ## Regenerate docs/diagrams/er-current.md from the live schema
 	python3 scripts/generate-er.py

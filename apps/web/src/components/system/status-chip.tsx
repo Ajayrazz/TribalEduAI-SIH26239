@@ -13,6 +13,14 @@ const TONE: Record<string, Tone> = {
   DOWN: "danger",
   FAILED: "danger",
   DEAD: "danger",
+  // scheme availability and version lifecycle
+  OPEN: "success",
+  UPCOMING: "info",
+  CLOSED: "warning",
+  PUBLISHED: "success",
+  IN_REVIEW: "info",
+  DRAFT: "warning",
+  RETIRED: "danger",
 };
 
 const STYLES: Record<Tone, string> = {
