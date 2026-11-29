@@ -36,4 +36,9 @@ done
 
 code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/api/v1/applications")
 [[ "$code" == "401" ]] && pass "protected route closed (401)" || fail "protected route returned $code"
+
+code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/api/v1/schemes")
+[[ "$code" == "200" ]] && pass "public scheme catalogue (200)" || fail "scheme catalogue returned $code"
+code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/api/v1/admin/schemes")
+[[ "$code" == "401" ]] && pass "scheme admin API closed (401)" || fail "scheme admin API returned $code"
 echo "All smoke checks passed."
