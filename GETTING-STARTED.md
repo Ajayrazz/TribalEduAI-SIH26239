@@ -15,8 +15,10 @@ DEMO accounts, and try the main journeys. Everything runs locally in Docker; not
 | **Docker Desktop** (running) | Runs all 7 services | `docker info` |
 | **Git** | Get the code | `git --version` |
 | **make** | Shortcut commands (preinstalled on macOS/Linux; on Windows use WSL 2) | `make --version` |
+| **openssl** | `make env` uses it to generate local secrets (preinstalled on macOS/Linux) | `openssl version` |
+| **python3** | Used by the smoke test | `python3 --version` |
 
-About 4 GB of free RAM for Docker and ~10 GB of disk for images is enough.
+Give Docker about 6 GB of RAM (Docker Desktop → Settings → Resources) and keep ~10 GB of disk free for images.
 You do **not** need Java, Node.js or Python installed: everything builds inside Docker.
 
 ## 2. Get the code
