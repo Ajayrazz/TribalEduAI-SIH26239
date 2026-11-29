@@ -43,7 +43,13 @@ export function AccountDashboard({ lang, t, roles }: { lang: Locale; t: Dictiona
             <CardContent><Link href={`/${lang}/admin/users`} className={buttonVariants()}>{t.admin.action}</Link></CardContent>
           </Card>
         )}
-        {isOfficer && (
+        {hasRole("SCHEME_ADMIN") && (
+          <Card>
+            <CardHeader><CardTitle>{t.schemeAdmin.title}</CardTitle><CardDescription>{t.schemeAdmin.body}</CardDescription></CardHeader>
+            <CardContent><Link href={`/${lang}/admin/schemes`} className={buttonVariants()}>{t.schemeAdmin.action}</Link></CardContent>
+          </Card>
+        )}
+        {isOfficer && !hasRole("SCHEME_ADMIN") && (
           <Card>
             <CardHeader><CardTitle>{t.officer.title}</CardTitle><CardDescription>{t.officer.body}</CardDescription></CardHeader>
           </Card>

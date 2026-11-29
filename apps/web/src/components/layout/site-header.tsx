@@ -20,6 +20,7 @@ export function SiteHeader({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           </span>
         </Link>
         <div className="flex flex-wrap items-center gap-3">
+          <Link href={`/${lang}/schemes`} className="rounded-md px-2 py-1.5 text-sm font-medium hover:bg-muted">{dict.nav.schemes}</Link>
           <AuthMenu lang={lang} t={dict.nav} />
           {/* useSearchParams needs a Suspense boundary for static prerendering */}
           <Suspense fallback={null}>

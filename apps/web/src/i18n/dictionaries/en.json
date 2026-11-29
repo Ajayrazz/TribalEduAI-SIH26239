@@ -24,7 +24,7 @@
   "home": {
     "heading": "One place to discover, apply for and track ST scholarships",
     "intro": "TribalEduAI brings scheme discovery, applications, document checks, eligibility evaluation, officer scrutiny and fellowship tracking into one transparent workflow. AI assists officers; authorised people make every official decision.",
-    "phaseNote": "Foundation release: the applicant and officer portals arrive in the next phases.",
+    "phaseNote": "Scheme catalogue release: browse published schemes and their source-cited eligibility rules. Applications arrive in the next phase.",
     "systemLink": "View platform status",
     "principles": {
       "title": "How the platform works",
@@ -34,7 +34,8 @@
         "AI reads documents and flags issues for human review only.",
         "Every important action is recorded in a tamper-evident audit log."
       ]
-    }
+    },
+    "schemesLink": "Browse schemes"
   },
   "system": {
     "heading": "Platform status",
@@ -71,7 +72,9 @@
     "profile": "My profile",
     "users": "Users & roles",
     "signedInAs": "Signed in as",
-    "menu": "Account menu"
+    "menu": "Account menu",
+    "schemes": "Schemes",
+    "schemeAdmin": "Scheme configuration"
   },
   "errors": {
     "required": "This field is required.",
@@ -99,7 +102,15 @@
       "UNKNOWN_SCOPE": "Select a valid state, district or institution.",
       "SELF_ADMINISTRATION": "You cannot change your own roles or status.",
       "SCHEME_SCOPE_UNAVAILABLE": "Scheme-scoped roles will be available once schemes are configured.",
-      "VALIDATION_ERROR": "Please correct the highlighted fields."
+      "VALIDATION_ERROR": "Please correct the highlighted fields.",
+      "NOT_FOUND": "This item was not found.",
+      "MALFORMED_REQUEST": "The request could not be read. Check the JSON and try again.",
+      "SCHEME_CONTENT_INVALID": "The configuration has problems. See the list of issues.",
+      "SECOND_PERSON_REQUIRED": "A different scheme administrator must review this version (dual approval).",
+      "UNVERIFIED_RULES_NOT_ACKNOWLEDGED": "Confirm that you reviewed the items marked 'needs verification' before publishing.",
+      "NOTES_REQUIRED": "Explain what must be corrected.",
+      "INVALID_STATUS": "This action is not possible in the version's current status.",
+      "SCHEME_CODE_IN_USE": "A scheme with this code already exists."
     }
   },
   "auth": {
@@ -172,6 +183,11 @@
     "officer": {
       "title": "Your work queue",
       "body": "Application review screens arrive with the verification workflow release. Your role and scope are already active."
+    },
+    "schemeAdmin": {
+      "title": "Scheme configuration",
+      "body": "Create scheme versions, check them against the official guideline and publish them with a second administrator.",
+      "action": "Manage schemes"
     }
   },
   "profile": {
@@ -299,6 +315,161 @@
       "ACTIVE": "Active",
       "PENDING_VERIFICATION": "Awaiting set-up",
       "DISABLED": "Disabled"
+    }
+  },
+  "schemes": {
+    "title": "Scholarship and fellowship schemes",
+    "intro": "Published schemes with their eligibility rules, required documents and verification stages. Every rule cites the official guideline it comes from.",
+    "demoNotice": "DEMO: these configurations were transcribed from official guidelines for a prototype. Dates are illustrative. Always confirm details with the official guideline and your State portal.",
+    "filters": {
+      "title": "Filter schemes",
+      "year": "Academic year",
+      "category": "Type",
+      "availability": "Availability",
+      "search": "Search",
+      "all": "All",
+      "apply": "Apply filters"
+    },
+    "categories": {
+      "SCHOLARSHIP": "Scholarship",
+      "FELLOWSHIP": "Fellowship"
+    },
+    "administeredBy": {
+      "STATE": "Implemented by States/UTs",
+      "MINISTRY": "Implemented by the Ministry"
+    },
+    "availability": {
+      "OPEN": "Open",
+      "UPCOMING": "Opens soon",
+      "CLOSED": "Closed"
+    },
+    "empty": "No published schemes match these filters.",
+    "loading": "Loading schemes…",
+    "opens": "Opens",
+    "closes": "Closes",
+    "academicYear": "Academic year",
+    "view": "View details",
+    "demo": "DEMO",
+    "unverifiedCount": "rule(s) awaiting verification",
+    "detail": {
+      "back": "All schemes",
+      "about": "About this scheme",
+      "owner": "Responsible department",
+      "dates": "Application window",
+      "benefits": "Benefits",
+      "eligibility": "Eligibility rules",
+      "eligibilityIntro": "These are the rules the system checks. A rule marked 'needs verification' can never make you ineligible on its own: an officer reviews it.",
+      "documents": "Documents you will need",
+      "stages": "Verification stages",
+      "canReject": "Officers at this stage may reject with a reason",
+      "cannotReject": "Officers at this stage forward or return; they cannot reject",
+      "links": "Official links",
+      "source": "Source of this configuration",
+      "sourceRef": "Policy register entry",
+      "sourceUri": "Official guideline",
+      "checksum": "SHA-256 of the guideline file",
+      "contentHash": "Configuration fingerprint",
+      "publishedAt": "Published on",
+      "version": "Version",
+      "mandatory": "Mandatory",
+      "advisory": "Advisory (officer judgement)",
+      "verified": "Verified from source",
+      "needsVerification": "Needs verification",
+      "required": "Required",
+      "conditional": "Conditional",
+      "optional": "Optional",
+      "maxSize": "Max",
+      "types": "Formats",
+      "section": "section",
+      "page": "p.",
+      "notes": "Note",
+      "otherYears": "Other published years",
+      "notFound": "This scheme is not published.",
+      "applyNote": "Online applications open in the next release of TribalEduAI."
+    }
+  },
+  "schemeAdmin": {
+    "title": "Scheme configuration",
+    "intro": "Draft scheme versions, check them against the official guideline, and publish with a second scheme administrator. Published versions never change.",
+    "dualApproval": "Dual approval: the person who creates or submits a version cannot approve it. Items marked 'needs verification' must be acknowledged and can never cause a FAIL.",
+    "listTitle": "Schemes",
+    "empty": "No schemes yet.",
+    "loading": "Loading…",
+    "statuses": {
+      "DRAFT": "Draft",
+      "IN_REVIEW": "In review",
+      "PUBLISHED": "Published",
+      "RETIRED": "Retired"
+    },
+    "open": "Open",
+    "newVersion": "New version",
+    "copyLatest": "Copy the latest version",
+    "year": "Academic year",
+    "createTitle": "Create a scheme",
+    "create": "Create scheme",
+    "created": "Scheme created. Add a version to configure it.",
+    "fields": {
+      "code": "Scheme code",
+      "codeHint": "Capitals, digits, - or _ (e.g. PMS-ST)",
+      "nameEn": "Name (English)",
+      "nameHi": "Name (Hindi)",
+      "descriptionEn": "Description (English)",
+      "descriptionHi": "Description (Hindi)",
+      "category": "Type",
+      "administeredBy": "Implemented by",
+      "ownerDepartment": "Responsible department"
+    },
+    "editor": {
+      "back": "All schemes",
+      "title": "Version",
+      "readOnly": "This version is not a draft, so it cannot be edited. Create a new version to make changes.",
+      "metadata": "Dates and source",
+      "opensOn": "Opens on",
+      "closesOn": "Closes on",
+      "sourceRef": "Policy register id (e.g. SRC-001)",
+      "sourceUri": "Official guideline URL (https)",
+      "sourceChecksum": "SHA-256 of the guideline file",
+      "sections": "Configuration (JSON)",
+      "sectionsHint": "Each section is validated. Every rule and parameter must cite its source (ref + section/page) and carry VERIFIED_FROM_SOURCE or NEEDS_VERIFICATION.",
+      "config": "Summary, benefits and links",
+      "formSchema": "Application form",
+      "documentRequirements": "Document checklist",
+      "workflowStages": "Verification stages",
+      "rules": "Eligibility rules",
+      "invalidJson": "is not valid JSON",
+      "save": "Save draft",
+      "saved": "Draft saved.",
+      "validate": "Check readiness",
+      "ready": "Ready for review: no issues found.",
+      "issues": "Issues to fix",
+      "submit": "Submit for review",
+      "submitted": "Submitted for review. Another scheme administrator must now review it.",
+      "reviewTitle": "Review",
+      "reviewNotes": "Review notes",
+      "acknowledge": "I checked every item marked 'needs verification' against the official source and understand they can only lead to officer review, never a rejection.",
+      "unverified": "Items marked 'needs verification'",
+      "approve": "Approve and publish",
+      "approved": "Published. It is now visible in the public catalogue.",
+      "return": "Return to draft",
+      "returned": "Returned to the author.",
+      "retire": "Retire this version",
+      "retireConfirm": "Retire this version? It disappears from the catalogue but stays on record.",
+      "retired": "Version retired.",
+      "ownVersion": "You created or submitted this version, so another scheme administrator must review it.",
+      "trail": "Review trail",
+      "hashes": "Fingerprints",
+      "rulesHash": "Rules hash",
+      "contentHash": "Content hash",
+      "createdBy": "Created by",
+      "submittedBy": "Submitted by",
+      "approvedBy": "Approved by",
+      "actions": {
+        "CREATED": "Created",
+        "SUBMITTED": "Submitted",
+        "RETURNED": "Returned",
+        "PUBLISHED": "Published",
+        "RETIRED": "Retired"
+      }
     }
   }
 }

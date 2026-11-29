@@ -16,9 +16,14 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <h1 className="max-w-3xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{dict.home.heading}</h1>
         <p className="max-w-3xl text-lg text-muted-foreground">{dict.home.intro}</p>
         <p className="text-sm text-muted-foreground">{dict.home.phaseNote}</p>
-        <Link href={`/${lang}/system`} className={buttonVariants({ size: "lg" })}>
-          {dict.home.systemLink}
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link href={`/${lang}/schemes`} className={buttonVariants({ size: "lg" })}>
+            {dict.home.schemesLink}
+          </Link>
+          <Link href={`/${lang}/system`} className={buttonVariants({ size: "lg", variant: "outline" })}>
+            {dict.home.systemLink}
+          </Link>
+        </div>
       </section>
 
       <section aria-labelledby="principles" className="rounded-xl border bg-card p-6">
