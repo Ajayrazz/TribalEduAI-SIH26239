@@ -42,3 +42,10 @@ test.describe("Phase 1 foundation", () => {
     });
   }
 });
+
+test("language switch keeps the user on the same page", async ({ page }) => {
+  await page.goto("/en/login?email=someone%40example.test");
+  await page.getByRole("link", { name: "हिन्दी" }).click();
+  await expect(page).toHaveURL(/\/hi\/login\?email=someone%40example\.test$/);
+  await expect(page.getByLabel("ईमेल पता")).toHaveValue("someone@example.test");
+});
