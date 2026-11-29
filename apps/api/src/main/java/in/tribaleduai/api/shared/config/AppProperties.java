@@ -10,14 +10,34 @@ public record AppProperties(
         boolean demoMode,
         Diagnostics diagnostics,
         Security security,
+        Auth auth,
+        Mail mail,
+        Demo demo,
         AiService aiService,
         Api api,
         Jobs jobs,
         ObjectStorage objectStorage) {
 
+    public boolean isProduction() {
+        return "production".equalsIgnoreCase(environment);
+    }
+
     public record Diagnostics(boolean enabled) {}
 
-    public record Security(String internalToken) {}
+    public record Security(String internalToken, String piiEncryptionKey, String hmacKey, boolean trustForwardedFor) {}
+
+    public record Auth(
+            Duration otpTtl,
+            int otpMaxAttempts,
+            Duration otpResendCooldown,
+            int otpMaxPerHour,
+            int loginMaxFailures,
+            Duration lockDuration,
+            int passwordMinLength) {}
+
+    public record Mail(String from, String webBaseUrl) {}
+
+    public record Demo(boolean seed, String accountPassword) {}
 
     public record AiService(String baseUrl, String token, Duration connectTimeout, Duration readTimeout) {}
 

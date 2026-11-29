@@ -4,22 +4,38 @@ import in.tribaleduai.api.shared.config.AppProperties;
 import in.tribaleduai.api.shared.web.ApiError;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.List;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
+import org.springframework.security.authorization.AuthorizationEventPublisher;
+import org.springframework.security.authorization.SpringAuthorizationEventPublisher;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.security.web.authentication.logout.LogoutHandler;
+import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
+import org.springframework.security.web.authentication.session.CompositeSessionAuthenticationStrategy;
+import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfAuthenticationStrategy;
+import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Phase 1 security baseline. Applicant/officer authentication (sessions in Redis, Argon2id, RBAC + scope)
- * is added in Phase 2; until then every non-public route is closed by default.
+ * Security baseline (R§8.3, D-014): server-side sessions (Spring Session + Redis, HttpOnly cookie), SPA CSRF protection,
+ * closed-by-default authorisation, method security for role checks, and service-token auth for /internal/**.
+ * Feature modules contribute logout handlers and listen to authorization events; this class depends on none of them.
  */
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private final ObjectMapper objectMapper;
@@ -29,20 +45,49 @@ public class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, AppProperties props) throws Exception {
+    public CsrfTokenRepository csrfTokenRepository() {
+        return CookieCsrfTokenRepository.withHttpOnlyFalse();
+    }
+
+    @Bean
+    public SecurityContextRepository securityContextRepository() {
+        return new HttpSessionSecurityContextRepository();
+    }
+
+    /** Applied on login: new session id (session fixation) and a fresh CSRF token. */
+    @Bean
+    public SessionAuthenticationStrategy sessionAuthenticationStrategy(CsrfTokenRepository csrf) {
+        return new CompositeSessionAuthenticationStrategy(List.of(
+                new ChangeSessionIdAuthenticationStrategy(), new CsrfAuthenticationStrategy(csrf)));
+    }
+
+    /** Publishes AuthorizationDeniedEvent so denials can be audited (R§8.8). */
+    @Bean
+    public AuthorizationEventPublisher authorizationEventPublisher(ApplicationEventPublisher publisher) {
+        return new SpringAuthorizationEventPublisher(publisher);
+    }
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http, AppProperties props, CsrfTokenRepository csrf,
+                                            SecurityContextRepository contextRepository, List<LogoutHandler> logoutHandlers)
+            throws Exception {
         http
-                // Browser clients use cookie-based sessions (Phase 2), so CSRF stays on; SPA mode exposes the
-                // XSRF-TOKEN cookie for the Next.js client. Service-to-service calls are token-authenticated.
-                .csrf(csrf -> csrf.spa().ignoringRequestMatchers("/internal/**"))
+                .csrf(c -> c.spa().csrfTokenRepository(csrf).ignoringRequestMatchers("/internal/**"))
+                .securityContext(sc -> sc.securityContextRepository(contextRepository))
                 .addFilterBefore(new InternalServiceTokenFilter(props.security().internalToken()), AuthorizationFilter.class)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/system/**").permitAll()
+                        .requestMatchers("/api/v1/system/**", "/api/v1/auth/**", "/api/v1/reference/**").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
                         .requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
                         .requestMatchers("/internal/**").hasRole(InternalServiceTokenFilter.ROLE)
+                        .requestMatchers("/api/v1/admin/**").hasRole("SYSTEM_ADMIN")
                         .anyRequest().authenticated())
                 .httpBasic(b -> b.disable())
                 .formLogin(f -> f.disable())
+                .logout(l -> {
+                    l.logoutUrl("/api/v1/auth/logout").logoutSuccessHandler((req, res, a) -> res.setStatus(HttpServletResponse.SC_NO_CONTENT));
+                    logoutHandlers.forEach(l::addLogoutHandler);
+                })
                 .headers(h -> h
                         .frameOptions(f -> f.deny())
                         .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER)))

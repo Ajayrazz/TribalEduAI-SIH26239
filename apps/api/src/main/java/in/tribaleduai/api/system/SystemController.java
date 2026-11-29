@@ -3,6 +3,10 @@ package in.tribaleduai.api.system;
 import in.tribaleduai.api.jobs.Job;
 import in.tribaleduai.api.jobs.JobService;
 import in.tribaleduai.api.shared.config.AppProperties;
+import in.tribaleduai.api.shared.ratelimit.RateLimiter;
+import in.tribaleduai.api.shared.web.ClientIp;
+import jakarta.servlet.http.HttpServletRequest;
+import java.time.Duration;
 import in.tribaleduai.api.shared.web.ApiException;
 import in.tribaleduai.api.shared.web.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -29,12 +33,17 @@ class SystemController {
     private final JobService jobs;
     private final AppProperties props;
     private final ObjectMapper json;
+    private final RateLimiter rateLimiter;
+    private final ClientIp clientIp;
 
-    SystemController(SystemStatusService status, JobService jobs, AppProperties props, ObjectMapper json) {
+    SystemController(SystemStatusService status, JobService jobs, AppProperties props, ObjectMapper json,
+                     RateLimiter rateLimiter, ClientIp clientIp) {
         this.status = status;
         this.jobs = jobs;
         this.props = props;
         this.json = json;
+        this.rateLimiter = rateLimiter;
+        this.clientIp = clientIp;
     }
 
     @GetMapping("/status")
@@ -46,8 +55,9 @@ class SystemController {
     @PostMapping("/ai-roundtrip")
     @ResponseStatus(HttpStatus.ACCEPTED)
     @Operation(summary = "Diagnostics: enqueue a PING job for the AI service (disabled in production)")
-    ApiResponse<RoundTrip> startRoundTrip() {
+    ApiResponse<RoundTrip> startRoundTrip(HttpServletRequest req) {
         requireDiagnostics();
+        rateLimiter.check("diagnostics-ip", clientIp.of(req), 10, Duration.ofMinutes(1)); // TD-01
         UUID id = jobs.enqueue(Job.Types.PING, Map.of("message", "ping"));
         return ApiResponse.of(new RoundTrip(id, "PENDING", 0, null, null, null));
     }

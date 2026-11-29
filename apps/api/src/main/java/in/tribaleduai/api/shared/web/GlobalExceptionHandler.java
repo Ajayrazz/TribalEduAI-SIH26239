@@ -20,7 +20,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ApiError> handleApi(ApiException ex) {
-        return ResponseEntity.status(ex.status()).body(ApiError.of(ex.code(), ex.getMessage()));
+        return ResponseEntity.status(ex.status()).body(ApiError.of(ex.code(), ex.getMessage(), ex.fieldErrors()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -30,6 +30,19 @@ public class GlobalExceptionHandler {
                 .toList();
         return ResponseEntity.badRequest()
                 .body(ApiError.of("VALIDATION_ERROR", "Please correct the highlighted fields.", fields));
+    }
+
+    /** Method-security denials (e.g. @PreAuthorize) surface here inside the MVC layer. */
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    ResponseEntity<ApiError> handleDenied(org.springframework.security.access.AccessDeniedException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ApiError.of("FORBIDDEN", "You do not have permission to perform this action."));
+    }
+
+    @ExceptionHandler(org.springframework.dao.OptimisticLockingFailureException.class)
+    ResponseEntity<ApiError> handleConflict(org.springframework.dao.OptimisticLockingFailureException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiError.of("STALE_UPDATE", "This record was changed elsewhere. Reload and try again."));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
