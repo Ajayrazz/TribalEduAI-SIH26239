@@ -44,7 +44,7 @@ Add a new week at the top of the log (below this note) every week.
 - Rule format v1.0 with a validator: allow-listed operators only, a source citation and verification status on every rule, unknown facts always go to officer review.
 - Public catalogue and scheme detail pages (EN/HI) with source citations and verification badges; admin screens for drafting, checking, submitting, approving, returning and retiring.
 - Post-Matric (ST) rules transcribed from SRC-001 seeded as DEMO **in review only**; a team member must approve it as the second scheme administrator.
-- Tests: API 58, web 18, AI 11, smoke 13 all passing; 44 E2E tests each passed locally across runs (repeated local runs hit the registration rate limit; clean run in CI).
+- Tests: API 58, web 18, AI 11, smoke 13 all passing; 44/44 E2E passed in one clean CI run (46241494326).
   4 defects logged (DEF-020…023), including validation errors shown before the 403 on admin routes.
 
 **Key findings:** (1) SIH26239 names NFST and NOS (MoTA-run) as its example schemes, while Post-Matric is State-run. (2) The Post-Matric guideline lets officers at every level

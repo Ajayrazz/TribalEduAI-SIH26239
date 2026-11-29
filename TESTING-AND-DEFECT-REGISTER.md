@@ -2,8 +2,9 @@
 
 Every result below comes from an actual run. Nothing is estimated or copied from plans.
 **Latest run (Phase 3, 2026-11-29, local):** API 58/58 · web 18/18 (+ lint, typecheck, production build) · AI 11/11 (unchanged) · E2E 44 tests: every test passed locally, but not all in one run (see note) · smoke 13/13 · contracts regenerated (32 paths) · ER in sync (15 tables).
-**E2E note (Phase 3):** in the latest local run the 12 new scheme tests and 30 others passed; the 2 registration tests were refused with `RATE_LIMITED` because repeated local runs within one hour exceeded the API's per-IP registration limit (10/h). Those 2 passed earlier the same day. A single clean run of all 44 is expected from CI on a fresh stack (recorded below once available).
+**E2E note (Phase 3):** in the latest local run the 12 new scheme tests and 30 others passed; the 2 registration tests were refused with `RATE_LIMITED` because repeated local runs within one hour exceeded the API's per-IP registration limit (10/h). Those 2 passed earlier the same day. A single clean run of all 44 then passed in CI (below).
 **Previous run (Phase 2, 2026-11-29, local):** API 37/37 · web 18/18 (+ lint, typecheck) · AI 11/11 (unchanged) · E2E 32/32 (desktop + mobile) · smoke 11/11 · contracts regenerated · ER in sync (12 tables).
+**CI evidence (Phase 3):** GitHub Actions run [46241494326](https://github.com/Ajayrazz/TribalEduAI-SIH26239/actions/runs/46241494326) on PR #17: all jobs green: api 58/58, web 18/18, docs (14/14 Mermaid diagrams rendered, links), full stack (smoke, contracts, ER, **44/44 E2E in one run**), secrets scan; the AI job was skipped (no AI changes).
 **CI evidence (Phase 2):** GitHub Actions run [46230145124](https://github.com/Ajayrazz/TribalEduAI-SIH26239/actions/runs/46230145124) on PR #16: all jobs green (api, web, docs, full-stack smoke + contracts + ER + 32 E2E). The previous run (46229863414) failed on one E2E selector (`getByLabel("Role")` also matched "Remove role" buttons): logged as DEF-019, fixed and re-run.
 **Runs recorded:** local runs on 2026-11-28 (macOS, Docker Desktop) and GitHub Actions CI run
 [46152195579](https://github.com/Ajayrazz/TribalEduAI-SIH26239/actions/runs/46152195579) (push to `main`, commit `9a6038a`): all jobs passed.
@@ -15,7 +16,7 @@ Every result below comes from an actual run. Nothing is estimated or copied from
 | Backend unit + integration | JUnit 5, Testcontainers (PostgreSQL 17 + pgvector, Redis), ArchUnit | 58 | 58 pass (Phase 3) | `make test-api` |
 | AI service | pytest, ruff (Python 3.11 container) | 11 | 11 pass | `make test-ai` |
 | Web unit | Vitest, Testing Library, jsdom | 18 | 18 pass (+ lint, typecheck clean) | `make test-web` |
-| End-to-end + accessibility | Playwright + axe-core (desktop Chrome, Pixel 7) | 44 (22 × 2 devices) | all pass locally across runs; see E2E note | `make e2e` |
+| End-to-end + accessibility | Playwright + axe-core (desktop Chrome, Pixel 7) | 44 (22 × 2 devices) | 44 pass (CI 46241494326) | `make e2e` |
 | Smoke (running stack) | bash + curl | 13 checks | 13 pass | `make smoke` |
 | Contract drift | OpenAPI diff | 2 documents | no drift | `make contracts` |
 | Documentation | Mermaid render (mermaid-cli 11) | 14 diagrams | 14/14 render (after DEF-010 fix) | `make docs-check` |
