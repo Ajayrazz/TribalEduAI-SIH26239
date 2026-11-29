@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 import { DemoBanner } from "@/components/layout/demo-banner";
 import { SiteHeader } from "@/components/layout/site-header";
+import { SessionProvider } from "@/lib/session";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 
@@ -37,11 +38,13 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         >
           {dict.common.skipToContent}
         </a>
-        <DemoBanner text={dict.common.demoBanner} />
-        <SiteHeader lang={lang} dict={dict} />
-        <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
-          {children}
-        </main>
+        <SessionProvider>
+          <DemoBanner text={dict.common.demoBanner} />
+          <SiteHeader lang={lang} dict={dict} />
+          <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
+            {children}
+          </main>
+        </SessionProvider>
       </body>
     </html>
   );

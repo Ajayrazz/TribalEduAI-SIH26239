@@ -62,5 +62,243 @@
       "attempts": "Attempts",
       "timeout": "No result yet. The job will be retried automatically; check again shortly."
     }
+  },
+  "nav": {
+    "signIn": "Sign in",
+    "register": "Register",
+    "signOut": "Sign out",
+    "account": "My account",
+    "profile": "My profile",
+    "users": "Users & roles",
+    "signedInAs": "Signed in as",
+    "menu": "Account menu"
+  },
+  "errors": {
+    "required": "This field is required.",
+    "invalidEmail": "Enter a valid email address.",
+    "passwordMin": "Use at least 10 characters.",
+    "passwordMismatch": "The passwords do not match.",
+    "codeFormat": "Enter the 6-digit code.",
+    "generic": "Something went wrong. Please try again.",
+    "network": "Could not reach the server. Check your connection and try again.",
+    "summary": "Please correct the errors below.",
+    "codes": {
+      "INVALID_CREDENTIALS": "The email or password is incorrect.",
+      "EMAIL_NOT_VERIFIED": "Verify your email address before signing in.",
+      "ACCOUNT_TEMPORARILY_LOCKED": "Too many failed attempts. Try again in 15 minutes or reset your password.",
+      "ACCOUNT_DISABLED": "This account has been disabled. Contact the helpdesk.",
+      "RATE_LIMITED": "Too many requests. Please wait a little and try again.",
+      "INVALID_OR_EXPIRED_CODE": "The code is invalid or has expired. Request a new code.",
+      "WEAK_PASSWORD": "This password is too weak. Use at least 10 characters and avoid common words or your email.",
+      "STALE_UPDATE": "This record was changed elsewhere. Reload and try again.",
+      "FORBIDDEN": "You do not have permission to do this.",
+      "UNAUTHENTICATED": "Please sign in to continue.",
+      "SEPARATION_OF_DUTIES": "These roles cannot be held by the same person (separation of duties).",
+      "EMAIL_IN_USE": "An account with this email already exists.",
+      "INVALID_SCOPE_FOR_ROLE": "This role cannot be granted with the selected scope.",
+      "UNKNOWN_SCOPE": "Select a valid state, district or institution.",
+      "SELF_ADMINISTRATION": "You cannot change your own roles or status.",
+      "SCHEME_SCOPE_UNAVAILABLE": "Scheme-scoped roles will be available once schemes are configured.",
+      "VALIDATION_ERROR": "Please correct the highlighted fields."
+    }
+  },
+  "auth": {
+    "register": {
+      "title": "Create your applicant account",
+      "intro": "Register with your email address. We will send a 6-digit code to verify it.",
+      "email": "Email address",
+      "password": "Password",
+      "passwordHint": "At least 10 characters. Avoid common words and your email address.",
+      "confirmPassword": "Confirm password",
+      "language": "Preferred language",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "officerNote": "Officers do not register here: an administrator creates officer accounts."
+    },
+    "verify": {
+      "title": "Verify your email",
+      "intro": "Enter the 6-digit code we emailed to you. The code expires in 10 minutes.",
+      "email": "Email address",
+      "code": "Verification code",
+      "submit": "Verify email",
+      "resend": "Send a new code",
+      "resent": "If the account is waiting for verification, a new code has been sent. Wait 60 seconds between requests.",
+      "success": "Email verified. You can now sign in.",
+      "demoMail": "DEMO: emails are captured locally and not delivered. Open Mailpit at http://localhost:8026 to read the code."
+    },
+    "login": {
+      "title": "Sign in",
+      "email": "Email address",
+      "password": "Password",
+      "submit": "Sign in",
+      "forgot": "Forgot your password?",
+      "noAccount": "New applicant?",
+      "demoHint": "DEMO accounts for every role use the @tribaleduai.test domain. Their password is DEMO_ACCOUNT_PASSWORD in your local .env file.",
+      "notVerified": "Verify your email first.",
+      "verifyLink": "Enter your verification code"
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "intro": "Enter your account email. If it exists, we will send a 6-digit reset code.",
+      "submit": "Send reset code",
+      "sent": "If an account exists for this email, a reset code has been sent."
+    },
+    "reset": {
+      "title": "Set a new password",
+      "intro": "Enter the code from the email and choose a new password. Officers use this page to set up a new account. You will be signed out on all devices.",
+      "code": "Code from email",
+      "newPassword": "New password",
+      "submit": "Save new password",
+      "success": "Password saved. Please sign in."
+    }
+  },
+  "account": {
+    "title": "My account",
+    "welcome": "Welcome",
+    "rolesTitle": "Your roles",
+    "scope": "Scope",
+    "global": "All",
+    "demo": "DEMO account",
+    "applicant": {
+      "title": "Complete your profile",
+      "body": "Your profile is reused for every scholarship you apply for. Scheme applications open in the next release.",
+      "action": "Open my profile"
+    },
+    "admin": {
+      "title": "Users and roles",
+      "body": "Create officer accounts and grant scoped roles.",
+      "action": "Manage users"
+    },
+    "officer": {
+      "title": "Your work queue",
+      "body": "Application review screens arrive with the verification workflow release. Your role and scope are already active."
+    }
+  },
+  "profile": {
+    "title": "My profile",
+    "intro": "Information shared by all your applications. Only you can see and edit it.",
+    "completeness": "Profile completeness",
+    "missing": "Still missing",
+    "complete": "Your profile is complete.",
+    "save": "Save profile",
+    "saving": "Saving…",
+    "saved": "Profile saved.",
+    "lastSaved": "Last saved",
+    "conflict": "Your profile was changed in another window. The latest version has been loaded; please re-apply your edits.",
+    "select": "Select…",
+    "yes": "Yes",
+    "no": "No",
+    "sections": {
+      "personal": "Personal details",
+      "address": "Address",
+      "community": "Community",
+      "academic": "Current studies",
+      "financial": "Family income",
+      "bank": "Bank account (reference only)",
+      "declarations": "Declarations"
+    },
+    "fields": {
+      "fullName": "Full name (as in certificates)",
+      "dateOfBirth": "Date of birth",
+      "gender": "Gender",
+      "mobile": "Mobile number",
+      "addressLine": "Address",
+      "pinCode": "PIN code",
+      "stateId": "State (domicile)",
+      "districtId": "District",
+      "stCommunity": "Scheduled Tribe community",
+      "isPvtg": "Do you belong to a PVTG?",
+      "hasDisability": "Do you have a disability (40% or more)?",
+      "institutionId": "Institution",
+      "institutionState": "Institution state",
+      "institutionDistrict": "Institution district",
+      "courseLevel": "Course level",
+      "courseName": "Course name",
+      "currentYearOfStudy": "Current year of study",
+      "lastExamPercentage": "Marks in last qualifying exam (%)",
+      "annualFamilyIncomeRupees": "Annual family income from all sources (₹)",
+      "bankIfsc": "Bank IFSC",
+      "bankAccountLast4": "Last 4 digits of account number",
+      "bankHolderIsApplicant": "The account is in my own name",
+      "aadhaarSeededDeclared": "I declare that my bank account is linked (seeded) with Aadhaar"
+    },
+    "hints": {
+      "incomeHint": "Combined income of parents, as on your income certificate.",
+      "bankAccountLast4": "We never store your full account number.",
+      "aadhaarSeededDeclared": "TribalEduAI does not collect Aadhaar numbers. Aadhaar-related checks are done through the authorised government channel.",
+      "mobile": "10 digits, without +91.",
+      "institutionId": "You may study outside your home State."
+    },
+    "options": {
+      "gender": {
+        "FEMALE": "Female",
+        "MALE": "Male",
+        "TRANSGENDER": "Transgender",
+        "PREFER_NOT_TO_SAY": "Prefer not to say"
+      },
+      "courseLevel": {
+        "CLASS_XI_XII": "Class XI–XII",
+        "ITI_VOCATIONAL": "ITI / vocational",
+        "DIPLOMA": "Diploma",
+        "UG": "Undergraduate",
+        "PG": "Postgraduate",
+        "MPHIL": "M.Phil",
+        "PHD": "Ph.D"
+      }
+    },
+    "historyTitle": "Edit history",
+    "historyEmpty": "No changes yet.",
+    "historyFields": "fields changed",
+    "historyBySelf": "by you",
+    "historyByOther": "by an administrator"
+  },
+  "admin": {
+    "title": "Users and roles",
+    "intro": "Officer accounts are created here. The officer receives an email with a set-up code. Applicants register themselves.",
+    "search": "Search by email",
+    "searchButton": "Search",
+    "createTitle": "Create officer account",
+    "email": "Officer email",
+    "role": "Role",
+    "scopeType": "Scope",
+    "scopeState": "State",
+    "scopeDistrict": "District",
+    "scopeInstitution": "Institution",
+    "create": "Create account and email set-up code",
+    "created": "Account created. A set-up code has been emailed to the officer.",
+    "disable": "Disable",
+    "enable": "Enable",
+    "revoke": "Remove role",
+    "confirmDisable": "Disable this account? The user will be signed out immediately.",
+    "status": "Status",
+    "locked": "temporarily locked",
+    "empty": "No users found.",
+    "sodNote": "Separation of duties: a system administrator cannot also be a scheme administrator, approver, committee member or auditor.",
+    "roles": {
+      "APPLICANT": "Applicant",
+      "INSTITUTION_VERIFIER": "Institute verification officer",
+      "DISTRICT_OFFICER": "District officer",
+      "STATE_OFFICER": "State officer",
+      "MINISTRY_SCRUTINY_OFFICER": "Ministry scrutiny officer",
+      "SELECTION_COMMITTEE_MEMBER": "Selection committee member",
+      "APPROVING_AUTHORITY": "Approving authority",
+      "SCHEME_ADMIN": "Scheme administrator",
+      "FELLOWSHIP_ADMIN": "Fellowship administrator",
+      "GRIEVANCE_OFFICER": "Grievance officer",
+      "AUDITOR": "Auditor (read-only)",
+      "SYSTEM_ADMIN": "System administrator"
+    },
+    "scopes": {
+      "GLOBAL": "All (national)",
+      "STATE": "State",
+      "DISTRICT": "District",
+      "INSTITUTION": "Institution",
+      "SCHEME": "Scheme"
+    },
+    "statuses": {
+      "ACTIVE": "Active",
+      "PENDING_VERIFICATION": "Awaiting set-up",
+      "DISABLED": "Disabled"
+    }
   }
 }

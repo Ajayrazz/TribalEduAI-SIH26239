@@ -8,12 +8,15 @@ export type ApiErrorBody = {
   error: { code: string; message: string; fieldErrors: { field: string; code: string; message: string }[]; traceId: string };
 };
 
+export type FieldError = { field: string; code: string; message: string };
+
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
     public readonly code: string,
     message: string,
     public readonly traceId?: string,
+    public readonly fieldErrors: FieldError[] = [],
   ) {
     super(message);
   }
@@ -46,11 +49,19 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     const token = await ensureCsrfToken();
     if (token) headers.set(CSRF_HEADER, token);
   }
+  if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   const res = await fetch(`/api/v1${path}`, { ...init, method, headers, credentials: "same-origin" });
+  if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => null);
   if (!res.ok) {
     const err = (body as ApiErrorBody | null)?.error;
-    throw new ApiError(res.status, err?.code ?? `HTTP_${res.status}`, err?.message ?? res.statusText, err?.traceId);
+    throw new ApiError(res.status, err?.code ?? `HTTP_${res.status}`, err?.message ?? res.statusText, err?.traceId, err?.fieldErrors ?? []);
   }
   return (body as ApiEnvelope<T>).data;
 }
+
+/** JSON helpers for commands. */
+export const apiPost = <T>(path: string, body: unknown = {}) => apiFetch<T>(path, { method: "POST", body: JSON.stringify(body) });
+export const apiPut = <T>(path: string, body: unknown) => apiFetch<T>(path, { method: "PUT", body: JSON.stringify(body) });
+export const apiPatch = <T>(path: string, body: unknown) => apiFetch<T>(path, { method: "PATCH", body: JSON.stringify(body) });
+export const apiDelete = <T>(path: string) => apiFetch<T>(path, { method: "DELETE" });
