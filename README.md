@@ -63,6 +63,9 @@ tests/e2e         Playwright browser + accessibility tests
 | [DECISIONS.md](DECISIONS.md) | Accepted, proposed and open decisions |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Team workflow: branches, PRs, migrations, contracts |
 | [CHANGELOG.md](CHANGELOG.md) | Release notes |
+| [CAPSTONE-PROJECT-TRACKER.md](CAPSTONE-PROJECT-TRACKER.md) | 25 capstone activities, traceability matrix |
+| [MENTOR-PROGRESS-REPORT.md](MENTOR-PROGRESS-REPORT.md) | Progress report for the academic mentor |
+| [WEEKLY-PROGRESS-LOG.md](WEEKLY-PROGRESS-LOG.md) · [TECHNICAL-DECISIONS.md](TECHNICAL-DECISIONS.md) · [TESTING-AND-DEFECT-REGISTER.md](TESTING-AND-DEFECT-REGISTER.md) · [CAPSTONE-DELIVERABLES.md](CAPSTONE-DELIVERABLES.md) | Academic tracking |
 | [docs/](docs) | The ten specification documents derived from the Implementation-Ready Report |
 
 ## Tests

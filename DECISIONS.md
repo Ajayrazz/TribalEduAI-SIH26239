@@ -50,6 +50,26 @@ Statuses: **ACCEPTED (report)** = the report already decides it · **PROPOSED** 
 | C-08 | The prompt's **Fellowship admin "records disbursement information"** | Treat it as a status ledger only (D-009), with an external reference stored as a hash |
 | C-09 | **Grievance statuses** come only from the prompt (7 states) | Adopt them. The report has no grievance state machine. |
 
+## C2. Conflicts 1–6: final approval table (2026-11-28, updated with official-guideline evidence)
+
+Numbering is the one shown to the user. Mapping: 1=C-02, 2=C-03, 3=C-04/OD-P04, 4=C-05/D-028, 5=D-012, 6=C-06+C-07.
+**APPROVED individually by the user on 2026-11-28: all six as recommended, plus C-10 (declaration only) and C-11 (Post-Matric first, then NFST).** Each is now an ACCEPTED decision.
+
+| # | Original conflict | Evidence from official guidelines (new) | Recommended final decision | Technical impact |
+|---|---|---|---|---|
+| 1 | Roles: prompt adds District/State/Fellowship/Super-admin; report has Auditor and Approving authority | PMS names Institute Nodal Officer and District/State Nodal Officers (SRC-001 §5.1–5.2). NFST names the University nodal officer, Ministry verification and a Selection Committee (SRC-002 §3.4–3.6). | **12 scoped roles**: APPLICANT, INSTITUTION_VERIFIER, DISTRICT_OFFICER, STATE_OFFICER, MINISTRY_SCRUTINY_OFFICER, SELECTION_COMMITTEE_MEMBER, APPROVING_AUTHORITY, SCHEME_ADMIN, FELLOWSHIP_ADMIN, GRIEVANCE_OFFICER, AUDITOR, SYSTEM_ADMIN | `roles` seed data; `user_roles(scope_type, scope_id)`; policy service checks role + scope + stage; IDOR test matrix per role |
+| 2 | "Ministry Administrator" does users + schemes + escalations vs report's separation of duties (R§8.3) | NFST: "Decision of the Ministry … final" comes through a Selection Committee (SRC-002 §3.6–3.7), separate from portal administration | **Split** into SCHEME_ADMIN (configure, publish with a second approver, dashboards) and SYSTEM_ADMIN (users, roles). Neither can decide applications; APPROVING_AUTHORITY is separate. | Separate permission sets; publish needs two distinct SCHEME_ADMIN users; demo accounts per role |
+| 3 | Bank details: prompt collects them; report says avoid storing full numbers | Both schemes pay by DBT to an Aadhaar-linked account (SRC-001 §3.2(d); SRC-002 §4.1). **TribalEduAI does not pay** (D-009). The team deferred bank matching (2026-11-28). | **Store only IFSC + last 4 digits + "account holder is applicant" declaration**; never the full number | No bank-encryption key management; `applicant_profiles.bank_ifsc`, `bank_last4`; a real DBT export would later need a new, authorised field (migration) |
+| 4 | Scheme rules: prompt wants official rules; report forbids copying without policy-owner confirmation | Rules now transcribed with page references (POST-MATRIC-ST.md, NFST.md). Some values are genuinely unverifiable: State fee amounts, current HRA %, NET vs NET-JRF. | **D-028**: per-rule source + `VERIFIED_FROM_SOURCE / NEEDS_VERIFICATION`; NEEDS_VERIFICATION rules can never FAIL; null thresholds stay null; second-person review; scheme labelled DEMO | Rule DSL gains `source{}` and `verification` fields; evaluator downgrades FAIL→NEEDS_REVIEW for unverified rules; tests for that path |
+| 5 | Multi-level scrutiny vs report's single UNDER_SCRUTINY state | **Chains differ by scheme**: PMS institute → district/state (SRC-001 §5); NFST university → ministry (SRC-002 §3.4) | **Stages inside UNDER_SCRUTINY**, configured per scheme version (`workflow.stages[]`); deficiency returns to the raising stage | `applications.current_stage`; `verification_records` per stage; stage config in `scheme_versions.config_json`; no code change to add a scheme |
+| 6 | Report allows REJECTED only from UNDER_SELECTION by the approving authority; no withdrawal; no deadline rule | **PMS lets nodal officers at every level "verify, reject or mark defective", with reasons shown to the student** (SRC-001 §5.1(d), §5.2(ii)). NFST: Ministry marks defective; the committee and Ministry decide (SRC-002 §3.4, §3.7). | **(a)** Stage officers may reject **only if the scheme's stage config sets `canReject`** (PMS: yes; NFST: no, Ministry/committee only), always with a reason code and explanation, shown to the applicant with the grievance path. **(b)** Add WITHDRAWN (applicant, before selection). **(c)** A missed deficiency deadline escalates to an officer and never auto-rejects. | State machine: REJECTED reachable from UNDER_SCRUTINY, guarded by stage permission; decision record + audit; applicant timeline shows the reason; tests per scheme config |
+
+### New items from the research (also need the user's decision)
+| ID | Issue | Evidence | Recommendation |
+|---|---|---|---|
+| C-10 | **[ACCEPTED: declaration only]** **Aadhaar is mandatory in both schemes**, but the report says never store Aadhaar without lawful authorisation (R§4.1, R§8.6) | PMS: Aadhaar number in documents; Aadhaar-linked bank account (SRC-001 §3.2(d), §6(a)). NFST: Aadhaar mandatory under a Section 7 notification; DigiLocker uploads (SRC-002 §3.2). | Do **not** collect Aadhaar numbers. Record a declaration only. Rules PMS-R04 and NFST-R09 are always NEEDS_REVIEW ("verified outside TribalEduAI through the authorised channel"). State this limitation openly in the demo and report. |
+| C-11 | **[ACCEPTED: Post-Matric M2, NFST immediately after]** **Scope emphasis:** SIH26239 names NFST and NOS (MoTA-run Central Sector Schemes) as examples; Post-Matric is State-run, with MoTA only monitoring | sih.gov.in PS text; SRC-001 §5.3; dbttribal scheme list | Keep the approved M2 (Post-Matric) **or** make NFST the first workflow. If M2 stays Post-Matric, start NFST (selection committee + fellowship lifecycle) right after it, because evaluators will look for it. |
+
 ## D. Open decisions (status after review round 1, 2026-11-28)
 
 | ID | Question | Status |
@@ -57,15 +77,26 @@ Statuses: **ACCEPTED (report)** = the report already decides it · **PROPOSED** 
 | OD-P01 | Report PDF in `docs/reference/` | OPEN: user to drop the file in |
 | OD-P02 | LLM provider | **ACCEPTED 2026-11-28: Google Gemini first**, behind the swappable `LlmProvider` interface (D-030, ADR 0003) |
 | OD-P03 | Pilot schemes | **ACCEPTED**: Post-Matric Scholarship for ST students and NFST, built from official MoTA guidelines. Values that can't be verified are marked NEEDS_VERIFICATION (see D-028). |
-| OD-P04 | Bank storage | Pending the user's approval of Conflict 3 |
-| OD-P05 | Ministry Administrator split | Pending the user's approval of Conflict 2 |
-| OD-P06 | Extra workflow states | Pending the user's approval of Conflict 6 |
+| OD-P04 | Bank storage | **ACCEPTED**: IFSC + last 4 digits + holder declaration only (Conflict 3) |
+| OD-P05 | Ministry Administrator split | **ACCEPTED**: SCHEME_ADMIN / SYSTEM_ADMIN split; only APPROVING_AUTHORITY decides (Conflict 2) |
+| OD-P06 | Extra workflow states | **ACCEPTED**: config-gated stage rejection, WITHDRAWN, deadline escalation (Conflict 6) |
 | OD-P07 | Languages EN and HI | PROPOSED (no objection raised) |
 | OD-P08 | Team | **ACCEPTED**: a team project. Module ownership, API contracts first, branches and PRs. |
 | OD-P09 | Deadline | Not confirmed. Plan uses relative milestones (MASTER-PLAN §9). |
 | OD-P10 | GitHub | **ACCEPTED**: repo, protected `main`, PRs, Issues/Projects, Actions |
 | OD-P11 | ClamAV | PROPOSED: optional profile, switched on for the demo |
 | OD-P12 | Java | **ACCEPTED**: Java 21 LTS, **Maven**; Spring Boot **4.2.0** (see D-025r) |
+
+## D2. Open decisions raised by the capstone audit (2026-11-28)
+
+| ID | Question | Recommendation |
+|---|---|---|
+| OD-P13 | Cloud target for CAP-22 (deployment) | A single VM on a free/student tier (e.g. a credit-funded instance running Docker Compose behind HTTPS) for the demo; production hosting stays a policy-owner decision (OD-05) |
+| OD-P14 | Academic details for the Black Book: institution, department, guide name, team members, college certificate/declaration format | Provided by the student; templates only until then |
+| OD-P15 | Diagram tooling | Mermaid in Markdown (versioned, renders on GitHub, ER generated from the live schema); draw.io only where Mermaid can't express it. No Figma unless designs are actually made. |
+| OD-P16 | SMS provider for OTP/notifications | Email OTP first; SMS adapter mocked and labelled DEMO until an authorised provider and credentials exist |
+| OD-P17 | May duplicate detection compare bank account references across applicants? | Only hashed/masked references, and only if the team's legal review agrees; otherwise disabled by configuration |
+| OD-P18 | Does Fraud/duplicate detection (CAP-18) become a new backend module `integrity`? | Yes: a separate module that consumes document and application events and creates review flags only |
 
 ## F. Decisions added in review round 1 (2026-11-28)
 
@@ -102,6 +133,10 @@ The prototype treats each one as configuration with a clearly labelled demo defa
 
 ## Log
 
+- 2026-11-28 — **User approved Conflicts 1–6, C-10 and C-11 individually** (AskUserQuestion). Phase 2 (identity, OTP, RBAC, profiles) unblocked.
+
+- 2026-11-28 — Tracks A/B: conflicts 1–6 re-presented with guideline evidence (C2); C-10 (Aadhaar) and C-11 (scope) raised; still PENDING approval.
+- 2026-11-28 — Capstone audit: 25 academic activities mapped (CAPSTONE-PROJECT-TRACKER.md); OD-P13…P18 raised; Phases 5b (integrity) and 6b (recommendation) plus the academic track added to TASK-TRACKER.
 - 2026-11-28 — Phase 1 completed: Gemini accepted (OD-P02); D-013r and D-027 implemented; D-025r and D-030…D-036 recorded. Conflicts 1–6 still OPEN and must be approved before Phase 2.
 - 2026-11-28 — Review round 1: OD-P03/P08/P10/P12, D-017 and D-024 accepted. Gemini vs Claude conflict raised. D-013r and D-027…D-029 proposed. Conflicts 1–6 presented for individual approval.
 - 2026-11-28 — Phase 0: file created; D-001…D-010 accepted from the report; D-011…D-023 proposed; C-01…C-09 and OD-P01…P12 raised.
