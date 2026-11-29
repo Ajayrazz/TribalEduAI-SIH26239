@@ -14,6 +14,8 @@ authorised decisions, fellowship tracking, grievances and analytics.
 
 ## Quick start (evaluators)
 
+Full step-by-step guide with all DEMO logins: **[GETTING-STARTED.md](GETTING-STARTED.md)**.
+
 Requirements: Docker Desktop (≈ 6 GB RAM for Docker), `make`, `openssl`, and `python3` for the smoke test.
 
 ```bash
