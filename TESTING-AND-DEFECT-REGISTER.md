@@ -2,6 +2,7 @@
 
 Every result below comes from an actual run. Nothing is estimated or copied from plans.
 **Latest run (Phase 2, 2026-11-29, local):** API 37/37 · web 18/18 (+ lint, typecheck) · AI 11/11 (unchanged) · E2E 32/32 (desktop + mobile) · smoke 11/11 · contracts regenerated · ER in sync (12 tables).
+**CI evidence (Phase 2):** GitHub Actions run [46230145124](https://github.com/Ajayrazz/TribalEduAI-SIH26239/actions/runs/46230145124) on PR #16: all jobs green (api, web, docs, full-stack smoke + contracts + ER + 32 E2E). The previous run (46229863414) failed on one E2E selector (`getByLabel("Role")` also matched "Remove role" buttons): logged as DEF-019, fixed and re-run.
 **Runs recorded:** local runs on 2026-11-28 (macOS, Docker Desktop) and GitHub Actions CI run
 [46152195579](https://github.com/Ajayrazz/TribalEduAI-SIH26239/actions/runs/46152195579) (push to `main`, commit `9a6038a`): all jobs passed.
 
@@ -113,6 +114,7 @@ These defects were found during Phase 1 development and are recorded honestly.
 | DEF-016 | Low | infra | `.env` not shell-sourceable (unquoted value with spaces and `<>`) | `.env.example` value | Quoted | FIXED | PASS |
 | DEF-017 | Low (UX) | web | Language switch always went to the home page, losing form progress | Static links | Path- and query-preserving switcher; E2E-16 | FIXED | PASS |
 | DEF-018 | Medium (security hygiene) | api | Boot created an unused in-memory user with a generated password | UserDetailsServiceAutoConfiguration | Excluded (D-047) | FIXED | verified in logs |
+| DEF-019 | Low (test) | e2e | Admin E2E failed in CI only: non-exact label selector matched 13 "Remove role" buttons | Test selector | Exact selectors | FIXED | PASS (CI 46230145124) |
 | DEF-009 | Medium | CI | Dependabot opened PRs that bump runtimes against decisions (Python 3.15, Java 24, Node 26, TS 7) | No ignore rules in the Dependabot config | PR #14 adds ignore rules and grouping | FIX IN REVIEW (PR #14 open) | pending merge |
 
 ## 4. Known technical debt (not defects, tracked for later phases)
