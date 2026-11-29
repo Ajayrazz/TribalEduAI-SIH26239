@@ -4,13 +4,18 @@ import in.tribaleduai.api.identity.Role;
 import in.tribaleduai.api.identity.ScopeType;
 import in.tribaleduai.api.identity.UserProvisioning;
 import in.tribaleduai.api.identity.UserProvisioning.GrantSpec;
+import in.tribaleduai.api.scheme.SchemeProvisioning;
 import in.tribaleduai.api.shared.config.AppProperties;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -22,6 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>Geography: two real States with real district names (public reference data), flagged is_demo.</li>
  *   <li>Institutions: <b>fictional</b>, named "(DEMO)", with DEMO codes; they do not represent real institutions.</li>
  *   <li>Accounts: one per role on the reserved {@code .test} domain; password from DEMO_ACCOUNT_PASSWORD (never in git).</li>
+ *   <li>Schemes: the Post-Matric (ST) DEMO configuration transcribed from SRC-001, created by scheme.admin1 and submitted
+ *       for review only. It is <b>never auto-published</b>: a second scheme admin must check it against the PDF and approve it.</li>
  * </ul>
  */
 @Component
@@ -32,11 +39,13 @@ class DemoSeeder implements ApplicationRunner {
     private final AppProperties props;
     private final JdbcClient jdbc;
     private final UserProvisioning provisioning;
+    private final SchemeProvisioning schemes;
 
-    DemoSeeder(AppProperties props, JdbcClient jdbc, UserProvisioning provisioning) {
+    DemoSeeder(AppProperties props, JdbcClient jdbc, UserProvisioning provisioning, SchemeProvisioning schemes) {
         this.props = props;
         this.jdbc = jdbc;
         this.provisioning = provisioning;
+        this.schemes = schemes;
     }
 
     @Override
@@ -79,6 +88,25 @@ class DemoSeeder implements ApplicationRunner {
         account("auditor.demo@tribaleduai.test", pw, new GrantSpec(Role.AUDITOR, ScopeType.GLOBAL, null));
         account("sysadmin.demo@tribaleduai.test", pw, new GrantSpec(Role.SYSTEM_ADMIN, ScopeType.GLOBAL, null));
         log.info("DEMO data ready: 2 states, 4 districts, 4 fictional institutions, 13 role accounts (@tribaleduai.test)");
+        scheme("PMS-ST", "demo/schemes/post-matric-st.json", "scheme.admin1.demo@tribaleduai.test");
+    }
+
+    /** Creates and submits a DEMO scheme version for review. Publishing is left to a second scheme admin (dual approval). */
+    private void scheme(String code, String resource, String authorEmail) {
+        if (schemes.schemeId(code).isPresent()) {
+            return;
+        }
+        UUID author = provisioning.findUserId(authorEmail).orElseThrow();
+        String document;
+        try {
+            document = new ClassPathResource(resource).getContentAsString(StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        UUID versionId = schemes.createFromDocument(document, author);
+        schemes.submit(versionId, author);
+        log.info("DEMO scheme {} submitted for review (IN_REVIEW, not published). A second scheme admin must check it against "
+                + "the official guideline and approve it in Admin > Schemes.", code);
     }
 
     private UUID state(String code, String name) {

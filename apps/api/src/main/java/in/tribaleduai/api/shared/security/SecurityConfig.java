@@ -80,7 +80,13 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
                         .requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
                         .requestMatchers("/internal/**").hasRole(InternalServiceTokenFilter.ROLE)
-                        .requestMatchers("/api/v1/admin/**").hasRole("SYSTEM_ADMIN")
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/schemes", "/api/v1/schemes/**").permitAll()
+                        // URL-level role checks run before request-body validation, so unauthorised callers get 403, never
+                        // field errors (DEF-020). Controllers repeat the check with method security (defence in depth).
+                        .requestMatchers("/api/v1/admin/users", "/api/v1/admin/users/**").hasRole("SYSTEM_ADMIN")
+                        .requestMatchers("/api/v1/admin/schemes", "/api/v1/admin/schemes/**",
+                                "/api/v1/admin/scheme-versions/**").hasRole("SCHEME_ADMIN")
+                        .requestMatchers("/api/v1/admin/**").denyAll()
                         .anyRequest().authenticated())
                 .httpBasic(b -> b.disable())
                 .formLogin(f -> f.disable())
