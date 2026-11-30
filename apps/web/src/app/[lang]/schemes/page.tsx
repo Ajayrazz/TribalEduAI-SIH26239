@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/layout/page-header";
 import { notFound } from "next/navigation";
 import { SchemeCatalogue } from "@/components/schemes/scheme-catalogue";
 import { hasLocale } from "@/i18n/config";
@@ -9,10 +10,7 @@ export default async function Page({ params }: PageProps<"/[lang]/schemes">) {
   const d = await getDictionary(lang);
   return (
     <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{d.schemes.title}</h1>
-        <p className="text-muted-foreground">{d.schemes.intro}</p>
-      </header>
+      <PageHeader label={d.schemes.label} title={d.schemes.title} description={d.schemes.intro} />
       <SchemeCatalogue lang={lang} t={d.schemes} e={d.errors} />
     </div>
   );

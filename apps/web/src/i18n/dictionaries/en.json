@@ -38,7 +38,9 @@
         "Every important action is recorded in a tamper-evident audit log."
       ]
     },
-    "schemesLink": "Browse schemes"
+    "schemesLink": "Browse schemes",
+    "heroLabel": "Scheduled Tribe scholarships & fellowships",
+    "registerCta": "Create a student account"
   },
   "system": {
     "heading": "Platform status",
@@ -65,7 +67,8 @@
       "result": "Result",
       "attempts": "Attempts",
       "timeout": "No result yet. The job will be retried automatically; check again shortly."
-    }
+    },
+    "label": "Platform"
   },
   "nav": {
     "signIn": "Sign in",
@@ -201,6 +204,28 @@
       "title": "Scheme configuration",
       "body": "Create scheme versions, check them against the official guideline and publish them with a second administrator.",
       "action": "Manage schemes"
+    },
+    "label": "Dashboard",
+    "intro": "Your roles and the tasks available to you.",
+    "student": {
+      "label": "Student dashboard",
+      "community": "Community",
+      "domicile": "Domicile",
+      "institution": "Institution",
+      "notProvided": "Not provided yet",
+      "statProfile": "Profile completeness",
+      "statSchemes": "Published schemes",
+      "statApplications": "My applications",
+      "statApplicationsValue": "Coming soon",
+      "statApplicationsHint": "Online applications open in the next release",
+      "applicationsTitle": "My applications",
+      "applicationsEmpty": "You have no applications yet. Online applications open in the next release of TribalEduAI. Meanwhile, explore the published schemes and complete your profile so it is ready.",
+      "servicesTitle": "Student services",
+      "exploreTitle": "Explore schemes",
+      "exploreBody": "See published schemes, their eligibility rules and the documents you will need.",
+      "profileTitle": "My profile",
+      "profileBody": "Your profile is reused for every scholarship you apply for.",
+      "explore": "Explore schemes"
     }
   },
   "profile": {
@@ -279,7 +304,21 @@
     "historyEmpty": "No changes yet.",
     "historyFields": "fields changed",
     "historyBySelf": "by you",
-    "historyByOther": "by an administrator"
+    "historyByOther": "by an administrator",
+    "label": "Student profile",
+    "summary": {
+      "identityTitle": "Social & tribal identity",
+      "academicTitle": "Academic & financial profile",
+      "pvtg": "PVTG",
+      "disability": "Disability (40% or more)",
+      "bankAccount": "Bank account",
+      "aadhaarSeeded": "Aadhaar-seeded bank account",
+      "declaredOnly": "Your declaration only, not verified by TribalEduAI",
+      "course": "Course",
+      "income": "Annual family income",
+      "notProvided": "Not provided yet",
+      "year": "Year"
+    }
   },
   "admin": {
     "title": "Users and roles",
@@ -328,7 +367,8 @@
       "ACTIVE": "Active",
       "PENDING_VERIFICATION": "Awaiting set-up",
       "DISABLED": "Disabled"
-    }
+    },
+    "label": "System administration"
   },
   "schemes": {
     "title": "Scholarship and fellowship schemes",
@@ -399,7 +439,12 @@
       "otherYears": "Other published years",
       "notFound": "This scheme is not published.",
       "applyNote": "Online applications open in the next release of TribalEduAI."
-    }
+    },
+    "label": "Scheme directory",
+    "benefit": "Benefit",
+    "criteria": "Eligibility criteria",
+    "moreCriteria": "more",
+    "applySoon": "Apply · opens in the next release"
   },
   "schemeAdmin": {
     "title": "Scheme configuration",
@@ -483,7 +528,16 @@
         "PUBLISHED": "Published",
         "RETIRED": "Retired"
       }
-    }
+    },
+    "label": "Scheme administration",
+    "cardRules": "Eligibility rules",
+    "cardDocs": "Document checklist",
+    "noVersion": "No version yet. Create one below.",
+    "versions": "Versions",
+    "rulesCount": "rules",
+    "docsCount": "documents",
+    "showContent": "Show rules and documents",
+    "filter": "Filter schemes"
   },
   "footer": {
     "aboutTitle": "About TribalEduAI",

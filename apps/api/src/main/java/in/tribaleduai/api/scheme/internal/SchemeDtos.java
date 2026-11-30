@@ -60,7 +60,11 @@ final class SchemeDtos {
     // ---- public catalogue ----
     record CatalogueItem(String schemeCode, String nameEn, String nameHi, String summaryEn, String summaryHi, String category,
                          String administeredBy, String academicYear, int versionNo, UUID versionId, LocalDate opensOn,
-                         LocalDate closesOn, String availability, boolean demo, int unverifiedRules) {}
+                         LocalDate closesOn, String availability, boolean demo, int unverifiedRules,
+                         List<Criterion> criteria, Object benefit) {}
+
+    /** Card summary of one eligibility rule (labels only; the full expression is in the detail view). */
+    record Criterion(String id, String labelEn, String labelHi, String severity, String verification) {}
 
     record CatalogueDetail(CatalogueItem item, String descriptionEn, String descriptionHi, String ownerDepartment, Object config,
                            Object documentRequirements, Object workflowStages, Object rules, String sourceRef, String sourceUri,

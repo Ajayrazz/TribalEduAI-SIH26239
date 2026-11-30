@@ -17,23 +17,23 @@ export function PortalHeader({ lang, dict }: { lang: Locale; dict: Dictionary })
       <div className="h-1 bg-saffron" aria-hidden="true" />
       <div className="border-b bg-card">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link href={`/${lang}`} className="flex items-center gap-3 rounded-md">
+          <Link href={`/${lang}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-md">
             <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-navy text-white">
               <GraduationCap aria-hidden="true" className="size-5" />
             </span>
-            <span className="leading-tight">
+            <span className="min-w-0 leading-tight">
               <span className="flex flex-wrap items-center gap-2">
                 <span className="text-lg font-bold tracking-tight text-navy">{dict.common.appName}</span>
                 <span className="rounded border border-saffron-strong/40 bg-warning-muted px-1.5 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-saffron-strong">
                   {dict.common.psBadge}
                 </span>
               </span>
-              <span className="block text-xs text-muted-foreground">
+              <span className="block text-xs text-muted-foreground md:truncate">
                 {dict.common.tagline} · <span className="font-medium">{dict.common.prototypeBadge}</span>, {dict.common.notOfficial}
               </span>
             </span>
           </Link>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             {/* useSearchParams needs a Suspense boundary for static prerendering */}
             <Suspense fallback={null}>
               <LanguageSwitcher lang={lang} label={dict.common.language} />

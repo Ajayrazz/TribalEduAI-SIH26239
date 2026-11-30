@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays } from "lucide-react";
+import { AlertTriangle, Award, CalendarDays, CircleCheck } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { FormField, inputClass, selectClass } from "@/components/forms/form-field";
 import { FormStatus } from "@/components/forms/form-status";
@@ -14,7 +13,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { apiFetch } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
-import { formatDate, locCamel, type CatalogueItem } from "@/lib/schemes";
+import { formatDate, loc, locCamel, type CatalogueItem } from "@/lib/schemes";
 
 type T = Dictionary["schemes"];
 
@@ -80,38 +79,79 @@ export function SchemeCatalogue({ lang, t, e }: { lang: Locale; t: T; e: Diction
 
       {items === null && !error && <p className="text-muted-foreground" aria-live="polite">{t.loading}</p>}
       {items?.length === 0 && <p className="text-muted-foreground">{t.empty}</p>}
-      <ul className="grid gap-4" aria-live="polite">
-        {items?.map((i) => (
-          <li key={i.versionId}>
-            <Card>
-              <CardHeader>
-                <div className="flex flex-wrap items-center gap-2">
-                  <StatusChip status={i.availability} label={t.availability[i.availability]} />
-                  <span className="text-sm text-muted-foreground">{t.categories[i.category]} · {i.academicYear}</span>
-                  {i.demo && <DemoTag label={t.demo} />}
-                </div>
-                <CardTitle className="text-lg">
-                  <h2>{locCamel(i, "name", lang)}</h2>
-                </CardTitle>
-                <CardDescription>{(lang === "hi" ? i.summaryHi : i.summaryEn) ?? ""}</CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-wrap items-center justify-between gap-3">
-                <p className="flex items-center gap-1.5 text-sm">
-                  <CalendarDays aria-hidden="true" className="size-4 text-muted-foreground" />
-                  {t.opens}: {formatDate(i.opensOn, lang)} · {t.closes}: {formatDate(i.closesOn, lang)}
-                </p>
-                <div className="flex items-center gap-3">
-                  {i.unverifiedRules > 0 && <span className="text-sm text-warning">{i.unverifiedRules} {t.unverifiedCount}</span>}
-                  <Link href={`/${lang}/schemes/${encodeURIComponent(i.schemeCode)}?year=${i.academicYear}`} className={buttonVariants()}
-                        aria-label={`${t.view}: ${locCamel(i, "name", lang)}`}>
-                    {t.view}
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
-          </li>
-        ))}
+      <ul className="grid gap-5 md:grid-cols-2" aria-live="polite">
+        {items?.map((i) => <SchemeCard key={i.versionId} i={i} lang={lang} t={t} />)}
       </ul>
     </div>
+  );
+}
+
+/** Directory card (reference design p.8). Criteria and benefit come from the published version; nothing is hard-coded. */
+function SchemeCard({ i, lang, t }: { i: CatalogueItem; lang: Locale; t: T }) {
+  const name = locCamel(i, "name", lang);
+  const otherName = lang === "hi" ? i.nameEn : i.nameHi;
+  const shown = i.criteria.slice(0, 5);
+  return (
+    <li className="flex flex-col rounded-xl border bg-card shadow-xs">
+      <div className="flex-1 space-y-4 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded bg-info-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-info">{i.schemeCode}</span>
+            {i.demo && <DemoTag label={t.demo} />}
+          </div>
+          <StatusChip status={i.availability} label={t.availability[i.availability]} />
+        </div>
+        <div className="flex gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-navy text-white"><Award aria-hidden="true" className="size-5" /></span>
+          <div>
+            <h2 className="text-lg leading-snug font-semibold text-navy">{name}</h2>
+            <p lang={lang === "hi" ? "en" : "hi"} className="text-xs text-muted-foreground">{otherName}</p>
+          </div>
+        </div>
+        <p className="text-sm text-muted-foreground">{(lang === "hi" ? i.summaryHi : i.summaryEn) ?? ""}</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="rounded-lg border p-3">
+            <p className="text-xs text-muted-foreground">{t.benefit}</p>
+            {i.benefit ? (
+              <>
+                <p className="text-sm font-semibold">{loc(i.benefit, "label", lang)}</p>
+                <p className="line-clamp-3 text-sm" title={loc(i.benefit, "value", lang)}>{loc(i.benefit, "value", lang)}</p>
+              </>
+            ) : <p className="text-sm">—</p>}
+          </div>
+          <div className="rounded-lg border p-3">
+            <p className="text-xs text-muted-foreground">{t.academicYear}</p>
+            <p className="text-sm font-semibold">{i.academicYear} · {t.categories[i.category]}</p>
+          </div>
+        </div>
+        {shown.length > 0 && (
+          <div>
+            <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{t.criteria}</p>
+            <ul className="mt-2 space-y-1.5">
+              {shown.map((c) => (
+                <li key={c.id} className="flex gap-2 text-sm">
+                  {c.verification === "VERIFIED_FROM_SOURCE"
+                    ? <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-navy" />
+                    : <AlertTriangle aria-label={t.detail.needsVerification} className="mt-0.5 size-4 shrink-0 text-warning" />}
+                  <span>{lang === "hi" ? c.labelHi : c.labelEn}</span>
+                </li>
+              ))}
+            </ul>
+            {i.criteria.length > shown.length && <p className="mt-1 text-xs text-muted-foreground">+{i.criteria.length - shown.length} {t.moreCriteria}</p>}
+          </div>
+        )}
+        <p className="flex items-center gap-2 rounded-lg bg-warning-muted px-3 py-2 text-sm text-warning">
+          <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
+          <span><span className="font-medium">{t.opens}:</span> {formatDate(i.opensOn, lang)} · <span className="font-medium">{t.closes}:</span> {formatDate(i.closesOn, lang)}</span>
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t p-4">
+        <button type="button" disabled className={buttonVariants({ variant: "outline" })}>{t.applySoon}</button>
+        <Link href={`/${lang}/schemes/${encodeURIComponent(i.schemeCode)}?year=${i.academicYear}`} className={buttonVariants()}
+              aria-label={`${t.view}: ${name}`}>
+          {t.view}
+        </Link>
+      </div>
+    </li>
   );
 }

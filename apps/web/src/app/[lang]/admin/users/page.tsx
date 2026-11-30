@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/layout/page-header";
 import { notFound } from "next/navigation";
 import { AdminUsers } from "@/components/admin/admin-users";
 import { RequireAuth } from "@/components/auth/require-auth";
@@ -10,10 +11,7 @@ export default async function Page({ params }: PageProps<"/[lang]/admin/users">)
   const d = await getDictionary(lang);
   return (
     <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{d.admin.title}</h1>
-        <p className="text-muted-foreground">{d.admin.intro}</p>
-      </header>
+      <PageHeader label={d.admin.label} title={d.admin.title} description={d.admin.intro} />
       <RequireAuth lang={lang} role="SYSTEM_ADMIN" forbidden={d.errors.codes.FORBIDDEN}>
         <AdminUsers t={d.admin} e={d.errors} />
       </RequireAuth>

@@ -12,7 +12,9 @@ export type CatalogueItem = {
   schemeCode: string; nameEn: string; nameHi: string; summaryEn: string | null; summaryHi: string | null;
   category: "SCHOLARSHIP" | "FELLOWSHIP"; administeredBy: "STATE" | "MINISTRY"; academicYear: string; versionNo: number;
   versionId: string; opensOn: string | null; closesOn: string | null; availability: Availability; demo: boolean; unverifiedRules: number;
+  criteria: Criterion[]; benefit: Benefit | null;
 };
+export type Criterion = { id: string; labelEn: string; labelHi: string; severity: "MANDATORY" | "ADVISORY"; verification: Verification };
 
 export type Rule = Bilingual & {
   id: string; severity: "MANDATORY" | "ADVISORY"; verification: Verification; source: SourceCite; expression: unknown;

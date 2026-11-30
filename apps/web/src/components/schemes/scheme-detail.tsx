@@ -45,7 +45,7 @@ export function SchemeDetail({ lang, code, year, t, e }: { lang: Locale; code: s
   return (
     <article className="space-y-6">
       {back}
-      <header className="space-y-3">
+      <header className="space-y-3 rounded-xl border bg-card p-5 shadow-xs sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
           <StatusChip status={i.availability} label={t.availability[i.availability]} />
           <span className="text-sm text-muted-foreground">
@@ -53,7 +53,7 @@ export function SchemeDetail({ lang, code, year, t, e }: { lang: Locale; code: s
           </span>
           {i.demo && <DemoTag label={t.demo} />}
         </div>
-        <h1 className="text-2xl font-semibold tracking-tight">{locCamel(i, "name", lang)}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-navy">{locCamel(i, "name", lang)}</h1>
         <p className="text-lg text-muted-foreground">{loc(d.config, "summary", lang)}</p>
         {i.demo && <p className="rounded-lg bg-notice p-3 text-sm text-notice-foreground">{t.demoNotice}</p>}
       </header>
@@ -79,7 +79,7 @@ export function SchemeDetail({ lang, code, year, t, e }: { lang: Locale; code: s
 
       {d.config.benefits && d.config.benefits.length > 0 && (
         <section aria-labelledby="benefits" className="space-y-3">
-          <h2 id="benefits" className="text-xl font-semibold">{dt.benefits}</h2>
+          <h2 id="benefits" className="text-xl font-semibold text-navy">{dt.benefits}</h2>
           <ul className="divide-y rounded-xl border bg-card">
             {d.config.benefits.map((b, n) => (
               <li key={n} className="space-y-1 p-4">
@@ -96,14 +96,16 @@ export function SchemeDetail({ lang, code, year, t, e }: { lang: Locale; code: s
       )}
 
       <section aria-labelledby="eligibility" className="space-y-3">
-        <h2 id="eligibility" className="text-xl font-semibold">{dt.eligibility}</h2>
+        <h2 id="eligibility" className="text-xl font-semibold text-navy">{dt.eligibility}</h2>
         <p className="text-sm text-muted-foreground">{dt.eligibilityIntro}</p>
         <ol className="divide-y rounded-xl border bg-card">
-          {d.rules.rules.map((r) => {
+          {d.rules.rules.map((r, n) => {
             const usesUnverified = JSON.stringify(r.expression).match(/"param":"([a-z_0-9]+)"/g)
               ?.some((m) => params[m.slice(9, -1)]?.verification === "NEEDS_VERIFICATION");
             return (
-              <li key={r.id} data-rule={r.id} className="space-y-1 p-4">
+              <li key={r.id} data-rule={r.id} className="flex gap-3 p-4">
+                <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-navy text-xs font-bold text-white">{n + 1}</span>
+                <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-medium"><span className="mr-2 font-mono text-xs text-muted-foreground">{r.id}</span>{loc(r, "label", lang)}</h3>
                   <div className="flex flex-wrap gap-1.5">
@@ -113,6 +115,7 @@ export function SchemeDetail({ lang, code, year, t, e }: { lang: Locale; code: s
                 </div>
                 {loc(r, "note", lang) && <p className="text-sm">{dt.notes}: {loc(r, "note", lang)}</p>}
                 <p className="text-xs text-muted-foreground">{citation(r.source, cite)}</p>
+                </div>
               </li>
             );
           })}
@@ -120,17 +123,20 @@ export function SchemeDetail({ lang, code, year, t, e }: { lang: Locale; code: s
       </section>
 
       <section aria-labelledby="documents" className="space-y-3">
-        <h2 id="documents" className="text-xl font-semibold">{dt.documents}</h2>
+        <h2 id="documents" className="text-xl font-semibold text-navy">{dt.documents}</h2>
         <ul className="divide-y rounded-xl border bg-card">
           {d.documentRequirements.map((doc) => (
             <li key={doc.code} className="flex gap-3 p-4">
               <FileText aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
               <div className="space-y-1">
                 <h3 className="font-medium">{loc(doc, "name", lang)}</h3>
-                <p className="text-sm">
-                  <span className="font-medium">{doc.requirement === "REQUIRED" ? dt.required : doc.requirement === "CONDITIONAL" ? dt.conditional : dt.optional}</span>
-                  {doc.requirement === "CONDITIONAL" && <> · {loc(doc, "condition", lang)}</>}
-                  {" · "}{dt.types}: {doc.acceptedTypes.map((x) => TYPE_LABEL[x] ?? x).join(", ")} · {dt.maxSize} {doc.maxSizeMb} MB
+                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                  <span className={doc.requirement === "REQUIRED" ? "rounded-full bg-destructive-muted px-2 py-0.5 text-xs font-semibold text-destructive"
+                    : "rounded-full bg-warning-muted px-2 py-0.5 text-xs font-semibold text-warning"}>
+                    {doc.requirement === "REQUIRED" ? dt.required : doc.requirement === "CONDITIONAL" ? dt.conditional : dt.optional}
+                  </span>
+                  {doc.requirement === "CONDITIONAL" && <span>{loc(doc, "condition", lang)}</span>}
+                  <span>{dt.types}: {doc.acceptedTypes.map((x) => TYPE_LABEL[x] ?? x).join(", ")} · {dt.maxSize} {doc.maxSizeMb} MB</span>
                 </p>
                 <p className="text-xs text-muted-foreground">{citation(doc.source, cite)}</p>
               </div>
@@ -140,7 +146,7 @@ export function SchemeDetail({ lang, code, year, t, e }: { lang: Locale; code: s
       </section>
 
       <section aria-labelledby="stages" className="space-y-3">
-        <h2 id="stages" className="text-xl font-semibold">{dt.stages}</h2>
+        <h2 id="stages" className="text-xl font-semibold text-navy">{dt.stages}</h2>
         <ol className="space-y-2">
           {d.workflowStages.map((s, n) => (
             <li key={s.code} className="flex gap-3 rounded-xl border bg-card p-4">

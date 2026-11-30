@@ -18,7 +18,7 @@ Errors never contain stack traces, SQL, prompts or storage keys.
 Machine-readable list: docs/api/openapi.json (32 paths in total).
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/api/v1/schemes?year=&category=&availability=&q=` | public | published versions only; availability OPEN/UPCOMING/CLOSED computed in IST |
+| GET | `/api/v1/schemes?year=&category=&availability=&q=` | public | published versions only; availability OPEN/UPCOMING/CLOSED computed in IST; each item carries `criteria` (rule labels + verification) and `benefit` (first configured benefit) for directory cards |
 | GET | `/api/v1/schemes/{code}?year=` | public | detail: summary, benefits, rules (with `source` and `verification`), documents, stages, source URI + SHA-256, content hash, other years |
 | GET / POST | `/api/v1/admin/schemes` | SCHEME_ADMIN | list schemes with versions; create a scheme (409 SCHEME_CODE_IN_USE) |
 | POST | `/api/v1/admin/schemes/{schemeId}/versions` | SCHEME_ADMIN | new DRAFT for an academic year, optionally `copyFromVersionId` |

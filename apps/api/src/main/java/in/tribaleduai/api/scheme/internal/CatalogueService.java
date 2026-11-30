@@ -59,7 +59,20 @@ class CatalogueService {
         return new CatalogueItem(s.code(), s.nameEn(), s.nameHi(), (String) cfg.get("summary_en"), (String) cfg.get("summary_hi"),
                 s.category(), s.administeredBy(), v.academicYear(), v.versionNo(), v.id(), v.opensOn(), v.closesOn(),
                 availability(v.opensOn(), v.closesOn(), LocalDate.now(clock)), s.demo() || v.demo(),
-                SchemeAdminService.countUnverifiedRules(parser.parseMap(v.rulesJson())));
+                SchemeAdminService.countUnverifiedRules(parser.parseMap(v.rulesJson())), criteria(parser.parseMap(v.rulesJson())),
+                cfg.get("benefits") instanceof List<?> b && !b.isEmpty() ? b.get(0) : null);
+    }
+
+    private static List<SchemeDtos.Criterion> criteria(Map<String, Object> rules) {
+        if (!(rules.get("rules") instanceof List<?> list)) return List.of();
+        return list.stream().filter(r -> r instanceof Map<?, ?>).map(r -> (Map<?, ?>) r)
+                .map(r -> new SchemeDtos.Criterion(str(r.get("id")), str(r.get("label_en")), str(r.get("label_hi")),
+                        str(r.get("severity")), str(r.get("verification"))))
+                .toList();
+    }
+
+    private static String str(Object o) {
+        return o == null ? null : o.toString();
     }
 
     static String availability(LocalDate opens, LocalDate closes, LocalDate today) {

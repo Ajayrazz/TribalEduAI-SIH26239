@@ -1539,12 +1539,19 @@
           "availability": {
             "type": "string"
           },
+          "benefit": {},
           "category": {
             "type": "string"
           },
           "closesOn": {
             "type": "string",
             "format": "date"
+          },
+          "criteria": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Criterion"
+            }
           },
           "demo": {
             "type": "boolean"
@@ -1692,6 +1699,26 @@
         "required": [
           "academicYear"
         ]
+      },
+      "Criterion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "labelEn": {
+            "type": "string"
+          },
+          "labelHi": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "verification": {
+            "type": "string"
+          }
+        }
       },
       "DistrictRef": {
         "type": "object",

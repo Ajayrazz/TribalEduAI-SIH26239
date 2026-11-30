@@ -122,6 +122,9 @@ class SchemeLifecycleIntegrationTest extends AuthSupport {
         getWith("/api/v1/schemes/" + code).andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.item.demo").value(true))
                 .andExpect(jsonPath("$.data.item.unverifiedRules").value(1))
+                .andExpect(jsonPath("$.data.item.criteria.length()").value(9))
+                .andExpect(jsonPath("$.data.item.criteria[6].verification").value("NEEDS_VERIFICATION"))
+                .andExpect(jsonPath("$.data.item.benefit.label_en").value("Fees"))
                 .andExpect(jsonPath("$.data.sourceChecksum").value("0a198cda53699cce97f72c59608f63a5d282cee33e591ebb57b4d04b6efedc83"))
                 .andExpect(jsonPath("$.data.rules.rules[6].verification").value("NEEDS_VERIFICATION"));
 

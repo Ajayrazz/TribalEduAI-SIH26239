@@ -6,7 +6,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { GraduationCap, ShieldCheck } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { InfoCard } from "@/components/portal/info-card";
 import { FormField, describedBy, inputClass, selectClass } from "@/components/forms/form-field";
 import { FormStatus } from "@/components/forms/form-status";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -25,7 +27,7 @@ type Profile = {
   courseName: string | null; currentYearOfStudy: number | null; lastExamPercentage: number | null;
   annualFamilyIncomeRupees: number | null; bankIfsc: string | null; bankAccountMasked: string | null;
   bankHolderIsApplicant: boolean | null; aadhaarSeededDeclared: boolean | null; completenessPercent: number; missingFields: string[];
-  updatedAt: string;
+  updatedAt: string; stateName: string | null; districtName: string | null; institutionName: string | null;
 };
 type History = { rowVersion: number; changedFields: string[]; changedBySelf: boolean; changedAt: string }[];
 
@@ -166,7 +168,28 @@ export function ProfileForm({ lang, t, e }: { lang: Locale; t: T; e: E }) {
     return <div aria-live="polite"><FormStatus error={status.error} /></div>;
   }
 
+  const sm = t.summary;
+  const yn = (v: boolean | null) => (v === null ? null : v ? t.yes : t.no);
+  const rupees = (n: number | null) => (n === null ? null : `₹${new Intl.NumberFormat("en-IN").format(n)}`);
+  const level = profile.courseLevel ? t.options.courseLevel[profile.courseLevel as keyof T["options"]["courseLevel"]] ?? profile.courseLevel : null;
+
   return (
+    <div className="space-y-6">
+    <div className="grid gap-4 md:grid-cols-2">
+      <InfoCard title={sm.identityTitle} empty={sm.notProvided} icon={<ShieldCheck aria-hidden="true" className="size-4" />} rows={[
+        { label: t.fields.stCommunity, value: profile.stCommunity },
+        { label: sm.pvtg, value: yn(profile.isPvtg) },
+        { label: sm.disability, value: yn(profile.hasDisability) },
+        { label: t.fields.stateId, value: [profile.districtName, profile.stateName].filter(Boolean).join(", ") },
+      ]} />
+      <InfoCard title={sm.academicTitle} empty={sm.notProvided} icon={<GraduationCap aria-hidden="true" className="size-4" />} rows={[
+        { label: t.fields.institutionId, value: profile.institutionName },
+        { label: sm.course, value: [level, profile.courseName, profile.currentYearOfStudy ? `${sm.year} ${profile.currentYearOfStudy}` : null].filter(Boolean).join(" · ") },
+        { label: sm.income, value: rupees(profile.annualFamilyIncomeRupees) },
+        { label: sm.bankAccount, value: profile.bankIfsc ? `${profile.bankIfsc} · ${profile.bankAccountMasked ?? ""}` : null, mono: true },
+        { label: sm.aadhaarSeeded, value: yn(profile.aadhaarSeededDeclared) },
+      ]} footer={sm.declaredOnly} />
+    </div>
     <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
       <form onSubmit={onSubmit} noValidate className="space-y-6">
         <FormStatus error={status.error} success={status.success} />
@@ -273,6 +296,7 @@ export function ProfileForm({ lang, t, e }: { lang: Locale; t: T; e: E }) {
           </CardContent>
         </Card>
       </aside>
+    </div>
     </div>
   );
 }
