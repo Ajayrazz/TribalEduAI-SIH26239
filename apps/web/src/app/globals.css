@@ -10,6 +10,12 @@
   --font-sans: var(--font-geist), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-heading: var(--font-geist), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
+  /* Portal brand (D-058, docs/ui/DESIGN-SYSTEM.md) */
+  --color-navy: var(--brand-navy);
+  --color-navy-2: var(--brand-navy-2);
+  --color-nav-active: var(--brand-nav-active);
+  --color-saffron: var(--brand-saffron);
+  --color-saffron-strong: var(--brand-saffron-strong);
   --color-success: var(--success);
   --color-success-muted: var(--success-muted);
   --color-warning: var(--warning);
@@ -58,13 +64,13 @@
 }
 
 :root {
-  --background: oklch(0.99 0.003 85);
+  --background: oklch(0.975 0.004 260);
   --foreground: oklch(0.2 0.02 262);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.2 0.02 262);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.2 0.02 262);
-  --primary: oklch(0.42 0.13 262);
+  --primary: oklch(0.27 0.06 262);
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.95 0.015 262);
   --secondary-foreground: oklch(0.3 0.08 262);
@@ -76,13 +82,20 @@
   --destructive: oklch(0.52 0.21 27.3);
   --border: oklch(0.9 0.01 262);
   --input: oklch(0.88 0.01 262);
-  --ring: oklch(0.55 0.15 262);
+  --ring: oklch(0.5 0.17 262);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
+  /* Brand. Contrast with white text: navy 15.1:1, navy-2 11.4:1, nav-active 6.2:1, saffron-strong 5.6:1.
+     Bright saffron is 3.0:1 with white, so it is used for decorative rules and icons only, never behind text. */
+  --brand-navy: oklch(0.27 0.06 262);
+  --brand-navy-2: oklch(0.35 0.08 262);
+  --brand-nav-active: oklch(0.5 0.17 262);
+  --brand-saffron: oklch(0.68 0.16 55);
+  --brand-saffron-strong: oklch(0.53 0.14 48);
   --success: oklch(0.45 0.12 150);
   --success-muted: oklch(0.95 0.04 150);
   --warning: oklch(0.48 0.11 65);
@@ -161,6 +174,10 @@
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+  /* On navy surfaces the blue ring is only 2.4:1, so use white there (WCAG 1.4.11). */
+  .surface-dark :focus-visible {
+    outline-color: oklch(1 0 0);
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

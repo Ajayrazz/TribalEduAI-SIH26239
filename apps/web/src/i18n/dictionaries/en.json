@@ -8,7 +8,6 @@
     "appName": "TribalEduAI",
     "tagline": "Scholarship & Fellowship Management for Scheduled Tribe students",
     "language": "Language",
-    "demoBanner": "Demo environment: all data is synthetic. This is a hackathon prototype, not an official Government of India system.",
     "status": {
       "UP": "Working",
       "DOWN": "Not reachable",
@@ -19,7 +18,11 @@
       "SUCCEEDED": "Completed",
       "FAILED": "Failed",
       "DEAD": "Stopped after retries"
-    }
+    },
+    "prototypeBadge": "Prototype",
+    "psBadge": "SIH 2026 · SIH26239",
+    "notOfficial": "Not an official Government service",
+    "demoStrip": "Demo environment: all data is synthetic and labelled DEMO. This hackathon prototype is not an official Government of India system."
   },
   "home": {
     "heading": "One place to discover, apply for and track ST scholarships",
@@ -74,7 +77,17 @@
     "signedInAs": "Signed in as",
     "menu": "Account menu",
     "schemes": "Schemes",
-    "schemeAdmin": "Scheme configuration"
+    "schemeAdmin": "Scheme configuration",
+    "primary": "Main navigation",
+    "home": "Home",
+    "dashboard": "Dashboard",
+    "exploreSchemes": "Explore schemes",
+    "myProfile": "My profile",
+    "schemeManagement": "Scheme management",
+    "usersRoles": "Users & roles",
+    "openMenu": "Menu",
+    "closeMenu": "Close menu",
+    "roleLabel": "Role"
   },
   "errors": {
     "required": "This field is required.",
@@ -471,5 +484,21 @@
         "RETIRED": "Retired"
       }
     }
+  },
+  "footer": {
+    "aboutTitle": "About TribalEduAI",
+    "about": "A prototype platform for discovering, applying for and tracking scholarships and fellowships for Scheduled Tribe students. Built for Smart India Hackathon 2026 (problem statement SIH26239) as a B.Tech CSE capstone project at Lovely Professional University.",
+    "schemesTitle": "Schemes",
+    "schemesBrowse": "Browse published schemes",
+    "schemesNote": "Scheme rules are transcribed from official guidelines and show their source.",
+    "principlesTitle": "How it works",
+    "principles": [
+      "Deterministic, versioned eligibility rules",
+      "AI assists officers; people decide",
+      "Tamper-evident audit trail",
+      "Synthetic DEMO data only"
+    ],
+    "status": "Platform status",
+    "copyright": "TribalEduAI prototype · SIH 2026 · Not an official Government of India service."
   }
 }

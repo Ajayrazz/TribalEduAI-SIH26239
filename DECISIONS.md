@@ -162,8 +162,18 @@ The prototype treats each one as configuration with a clearly labelled demo defa
 | D-056 | The public catalogue is read-only and anonymous, shows PUBLISHED versions only, and computes availability (UPCOMING/OPEN/CLOSED, both boundary days open) in IST | FR-SCH-01; consistent dates for all users |
 | D-057 | Admin scheme editor edits each section as JSON with server-side validation and path-level issue lists; structured visual editors are deferred | Ships a safe, complete lifecycle now; a form builder UI is P2 polish (TD-10) |
 
+## J. UI redesign decisions (2026-11-30, approved "go ahead" on docs/ui/UI-IMPLEMENTATION-PLAN.md as recommended)
+
+| ID | Decision | Why |
+|---|---|---|
+| D-058 | Adopt the visual language of `TribalEduAI UI.pdf` (navy navigation bar, saffron demo strip, light-grey page, white cards, navy footer) through central tokens and shared shell components | Team-supplied visual reference; docs/ui/DESIGN-SYSTEM.md |
+| D-059 | **Prototype branding only**: no "Government of India / Ministry of Tribal Affairs" identity, emblem, ministry copyright or NIC credits; the header states it is an SIH 2026 prototype, not an official Government service | Avoid impersonation; UI-DESIGN-REFERENCE §3.1 |
+| D-060 | No client-side persona/role switcher; the guided walkthrough names the DEMO account for each step | A toggle would bypass authentication and RBAC |
+| D-061 | Order: UI-1 foundation → UI-2 restyle existing screens → UI-3 scheme wizard + visual rule builder → UI-4 walkthrough, then Phase 4 with its UI. Screens without a backend are built with their phase, never as static mock-ups. The reference PDF is not committed (it shows another prototype's name and URL) | Approved plan |
+
 ## Log
 
+- 2026-11-30 — UI plan approved; D-058…D-061 recorded.
 - 2026-11-29 — Phase 3 implemented (scheme catalogue, versioned configuration, dual approval, rule DSL validator, Post-Matric DEMO seed in review); D-049…D-057 recorded.
 - 2026-11-29 — Phase 2 implemented (identity, OTP, RBAC, profiles, admin, DEMO seed); D-037…D-048 recorded.
 - 2026-11-28 — **User approved Conflicts 1–6, C-10 and C-11 individually** (AskUserQuestion). Phase 2 (identity, OTP, RBAC, profiles) unblocked.

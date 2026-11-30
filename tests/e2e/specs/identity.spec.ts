@@ -47,6 +47,7 @@ test.describe("Phase 2 identity", () => {
     await expect(page.getByText(/fields changed by you/)).toBeVisible();
 
     await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible(); // logout completed before navigating
     await page.goto("/en/profile");
     await expect(page).toHaveURL(/\/en\/login\?next=/);
   });

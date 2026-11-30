@@ -1,12 +1,12 @@
 # UI implementation status
 
 Legend: ✅ done (restyled, tested, axe clean) · 🟡 in progress · ⏳ planned · ⛔ blocked on backend · 🚫 not adopted (see UI-DESIGN-REFERENCE §3).
-Last updated: 2026-11-29 — design audit complete; **no UI changes made yet** (plan awaiting approval).
+Last updated: 2026-11-30 — plan approved (D-058…D-061); **UI-1 foundation done**.
 
 | Screen / element | PDF page | Route | Phase | Status | Evidence |
 |---|---|---|---|---|---|
-| Tokens, typography, container | all | global | UI-1 | ⏳ | — |
-| Portal header, navigation, demo strip, footer | all | layout | UI-1 | ⏳ | — |
+| Tokens, typography, container | all | global | UI-1 | ✅ | `globals.css` brand tokens (contrast computed: navy 15.1:1, active pill 6.2:1, saffron strip 5.6:1); container 6xl; E2E axe 0 violations |
+| Portal header, navigation, demo strip, footer | all | layout | UI-1 | ✅ | `components/layout/*`; role-aware nav (3 unit tests); mobile menu; prototype branding (D-059); E2E 44/44 desktop + mobile |
 | Home | — | `/[lang]` | UI-2 | ⏳ | — |
 | Student dashboard (profile part) | 1–2 | `/[lang]/account` | UI-2 | ⏳ | — |
 | Student dashboard (applications, stepper, audit timeline) | 1–2 | `/[lang]/account` | Phase 4/7 | ⛔ applications API | — |
