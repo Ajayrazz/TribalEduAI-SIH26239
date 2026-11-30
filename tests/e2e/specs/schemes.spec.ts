@@ -87,7 +87,7 @@ test.describe("Phase 3 schemes", () => {
     // The second scheme admin approves after acknowledging the NEEDS_VERIFICATION items.
     await login(page, ADMIN2);
     await page.getByRole("link", { name: "Manage schemes" }).click();
-    await expect(page.getByRole("heading", { name: "Schemes", exact: true })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("heading", { name: "Schemes", exact: true })).toBeVisible();
     await page.getByRole("link", { name: `Open: ${s.code} 2026-27 v1` }).click();
     await expect(page).toHaveURL(new RegExp(`/en/admin/schemes/versions/${s.versionId}$`));
     await expect(page.getByLabel("Review notes")).toBeVisible();
