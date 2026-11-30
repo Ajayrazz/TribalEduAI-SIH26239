@@ -47,6 +47,12 @@ Add a new week at the top of the log (below this note) every week.
 - Tests: API 58, web 18, AI 11, smoke 13 all passing; 44/44 E2E passed in one clean CI run (46241494326).
   4 defects logged (DEF-020…023), including validation errors shown before the 403 on admin routes.
 
+**Work completed (30 Nov 2026: UI redesign, UI-1 and UI-2)**
+- Audited the team's 12-page visual reference and wrote the UI design reference, design system, plan and status (docs/ui). Approved: prototype branding only (no Government identity), no role switcher (D-058…D-061).
+- New portal shell (identity header, role-aware navy navigation, saffron DEMO strip, navy footer) with computed WCAG contrast; restyled home, student dashboard (real profile data), scheme directory and detail, profile cards and scheme administration.
+- 5 defects found and fixed (DEF-024…028), two of them mobile usability bugs (an icon and the header blocking taps), caught by the E2E suite on mobile.
+- CI green on main: 44/44 E2E including accessibility scans (run 46348095269).
+
 **Key findings:** (1) SIH26239 names NFST and NOS (MoTA-run) as its example schemes, while Post-Matric is State-run. (2) The Post-Matric guideline lets officers at every level
 **reject** with reasons, which affects Conflict 6. (3) NFST requires UGC/CSIR-NET from 2025-26, with 50/50 merit scoring. (4) Both schemes require Aadhaar, which conflicts with the no-Aadhaar design (new C-10).
 

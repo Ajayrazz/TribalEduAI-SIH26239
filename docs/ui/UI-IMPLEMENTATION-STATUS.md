@@ -1,7 +1,7 @@
 # UI implementation status
 
 Legend: ✅ done (restyled, tested, axe clean) · 🟡 in progress · ⏳ planned · ⛔ blocked on backend · 🚫 not adopted (see UI-DESIGN-REFERENCE §3).
-Last updated: 2026-11-30 — **UI-1 foundation and UI-2 restyle done** (E2E 44/44 in one local run, axe clean).
+Last updated: 2026-11-30 — **UI-1 foundation and UI-2 restyle done**. Evidence: CI run 46348095269 (44/44 E2E incl. axe, desktop + mobile); screenshots checked at 1366 px, 800 px and Pixel 7. Next: UI-3 (scheme wizard + visual rule builder).
 
 | Screen / element | PDF page | Route | Phase | Status | Evidence |
 |---|---|---|---|---|---|
