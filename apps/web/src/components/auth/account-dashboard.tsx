@@ -93,7 +93,7 @@ function StudentDashboard({ lang, t }: { lang: Locale; t: T }) {
       <section className="surface-dark relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy to-navy-2 p-6 text-white shadow-sm sm:p-8">
         <GraduationCap aria-hidden="true" className="pointer-events-none absolute -right-6 -bottom-8 size-48 text-white/5" />
         <p className="inline-flex rounded bg-white/15 px-2 py-0.5 text-xs font-semibold">{s.label}</p>
-        <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
+        <h1 className="mt-3 text-2xl font-bold tracking-tight [overflow-wrap:anywhere] sm:text-3xl">
           {t.welcome}, {profile?.fullName || me?.email}
         </h1>
         <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/85">
